@@ -1,7 +1,6 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import { getPath } from '../lib/masters'
-
-const iconBtn = 'rounded-md p-2 text-kabut hover:bg-malam-3 hover:text-kertas'
+import { iconBtn } from './ui'
 
 export default function MasterTable({ columns, rows, onEdit, onDelete }) {
   return (

@@ -7,6 +7,7 @@ import { MASTERS } from './lib/masters'
 import { ALL_PAGES } from './navigation'
 import ComingSoon from './pages/ComingSoon'
 import MasterPage from './pages/MasterPage'
+import ShinobiPage from './pages/ShinobiPage'
 
 // session: 'checking' | 'error' | null (belum login) | objek user
 export default function App() {
@@ -60,6 +61,7 @@ export default function App() {
 }
 
 function pageElement(page) {
+  if (page.to === '/shinobi') return <ShinobiPage page={page} />
   const master = MASTERS[page.to]
   // key: ganti menu master = halaman baru (state tidak terbawa)
   return master ? <MasterPage key={page.to} page={page} master={master} /> : <ComingSoon page={page} />

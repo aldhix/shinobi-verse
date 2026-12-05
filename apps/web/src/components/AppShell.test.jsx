@@ -26,10 +26,10 @@ describe('AppShell (layout + rute)', () => {
   })
 
   it('klik menu membuka halaman itu; halaman belum jadi tampil "Segera hadir"', async () => {
-    renderAt('/dunia')
-    fireEvent.click(await screen.findByRole('link', { name: 'Shinobi' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Shinobi' })).toBeInTheDocument()
-    expect(screen.getByText(/segera hadir di F04/i)).toBeInTheDocument()
+    renderAt('/shinobi')
+    fireEvent.click(await screen.findByRole('link', { name: 'Dunia' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dunia' })).toBeInTheDocument()
+    expect(screen.getByText(/segera hadir di F05/i)).toBeInTheDocument()
   })
 
   it('alamat langsung (refresh) tetap di halaman yang sama', async () => {
