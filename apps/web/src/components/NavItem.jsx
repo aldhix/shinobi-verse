@@ -2,9 +2,10 @@ import { NavLink } from 'react-router-dom'
 
 const base = 'group relative flex items-center gap-3 rounded-md py-2 pl-4 pr-3 text-sm transition-colors'
 
-export default function NavItem({ to, label, icon: Icon, onNavigate }) {
+// end: hanya aktif di alamat persis (mis. Dashboard '/admin' tidak ikut aktif di '/admin/shinobi')
+export default function NavItem({ to, label, icon: Icon, end, onNavigate }) {
   return (
-    <NavLink to={to} onClick={onNavigate}
+    <NavLink to={to} end={end} onClick={onNavigate}
       className={({ isActive }) => `${base} ${isActive ? 'bg-malam-3/70 text-kertas' : 'text-kabut hover:bg-malam-3/40 hover:text-kertas'}`}>
       {({ isActive }) => (
         <>

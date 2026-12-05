@@ -14,9 +14,7 @@ class ShinobiController extends Controller
 
     public function index()
     {
-        return ShinobiResource::collection(
-            Shinobi::with(ShinobiService::RELATIONS)->orderBy('name')->get()
-        );
+        return ShinobiResource::collection($this->service->all());
     }
 
     public function show(Shinobi $shinobi)

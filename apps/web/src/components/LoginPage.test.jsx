@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import LoginPage from './LoginPage'
 
 const reply = (status, data = {}) =>
@@ -18,7 +19,7 @@ describe('LoginPage', () => {
   it('login berhasil memanggil onLogin dengan user', async () => {
     vi.stubGlobal('fetch', reply(200, { token: 't', user: { name: 'Admin' } }))
     const onLogin = vi.fn()
-    render(<LoginPage onLogin={onLogin} />)
+    render(<MemoryRouter><LoginPage onLogin={onLogin} /></MemoryRouter>)
     fillAndSubmit()
     expect(screen.getByRole('button', { name: 'Memproses…' })).toBeDisabled()
     await vi.waitFor(() => expect(onLogin).toHaveBeenCalledWith({ name: 'Admin' }))
@@ -26,7 +27,7 @@ describe('LoginPage', () => {
 
   it('password salah menampilkan pesan error', async () => {
     vi.stubGlobal('fetch', reply(422, { errors: { email: ['Email atau password salah.'] } }))
-    render(<LoginPage onLogin={vi.fn()} />)
+    render(<MemoryRouter><LoginPage onLogin={vi.fn()} /></MemoryRouter>)
     fillAndSubmit()
     expect(await screen.findByRole('alert')).toHaveTextContent('Email atau password salah.')
     expect(screen.getByRole('button', { name: 'Masuk' })).toBeEnabled()
@@ -34,7 +35,7 @@ describe('LoginPage', () => {
 
   it('terlalu banyak percobaan menampilkan pesan batas', async () => {
     vi.stubGlobal('fetch', reply(429))
-    render(<LoginPage onLogin={vi.fn()} />)
+    render(<MemoryRouter><LoginPage onLogin={vi.fn()} /></MemoryRouter>)
     fillAndSubmit()
     expect(await screen.findByRole('alert')).toHaveTextContent(/terlalu banyak percobaan/i)
   })

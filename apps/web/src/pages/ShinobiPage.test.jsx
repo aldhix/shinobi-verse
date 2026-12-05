@@ -4,7 +4,7 @@ import ShinobiPage from './ShinobiPage'
 import { NAV_ITEMS } from '../navigation'
 
 const json = (status, data) => ({ ok: status < 400, status, json: async () => data })
-const page = NAV_ITEMS.find((p) => p.to === '/shinobi')
+const page = NAV_ITEMS.find((p) => p.to === '/admin/shinobi')
 
 const RAKA = {
   id: 1, name: 'Raka Bayu', signature_jutsu: 'Pusaran Bara', bio: null,

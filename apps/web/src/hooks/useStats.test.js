@@ -9,7 +9,9 @@ const STATS = { totals: { shinobi: 2, villages: 1, clans: 1 }, ranks: [{ id: 1, 
 const flush = () => act(async () => {})
 
 describe('useStats', () => {
-  beforeEach(() => apiGet.mockResolvedValue(STATS))
+  beforeEach(() => {
+    apiGet.mockResolvedValue(STATS)
+  })
   afterEach(() => vi.clearAllMocks())
 
   it('tanpa sinyal belum memuat', () => {
@@ -27,6 +29,12 @@ describe('useStats', () => {
     rerender({ signal: [] }) // daftar baru dari sync = sinyal baru
     await flush()
     expect(apiGet).toHaveBeenCalledTimes(2)
+  })
+
+  it('bisa memakai endpoint publik', async () => {
+    renderHook(() => useStats(true, '/public/stats'))
+    await flush()
+    expect(apiGet).toHaveBeenCalledWith('/public/stats')
   })
 
   it('gagal → error, data lama tetap; berhasil lagi → error hilang', async () => {

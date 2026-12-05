@@ -42,7 +42,7 @@ describe('useShinobiSync', () => {
     await tick()
     await tick()
     expect(apiGet).toHaveBeenCalledTimes(3)
-    expect(apiGet).toHaveBeenCalledWith('/shinobis')
+    expect(apiGet).toHaveBeenCalledWith('/public/shinobis')
   })
 
   it('kabar dari tab lain langsung memuat ulang', async () => {

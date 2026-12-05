@@ -25,5 +25,8 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('email:'.strtolower((string) $request->input('email')).'|'.$request->ip()),
             Limit::perMinute(20)->by('ip:'.$request->ip()),
         ]);
+
+        // Dunia publik: polling 2 endpoint tiap ±10 detik ≈ 12/menit; 120/menit per IP memberi ruang beberapa tab.
+        RateLimiter::for('public', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
     }
 }

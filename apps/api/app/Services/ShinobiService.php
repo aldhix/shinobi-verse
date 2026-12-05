@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Shinobi;
 use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,12 @@ class ShinobiService
     private function disk(): Filesystem
     {
         return Storage::disk(config('filesystems.shinobi_disk'));
+    }
+
+    /** Semua shinobi beserta relasinya, urut nama (daftar admin dan Dunia publik). */
+    public function all(): Collection
+    {
+        return Shinobi::with(self::RELATIONS)->orderBy('name')->get();
     }
 
     public function save(Shinobi $shinobi, array $data, ?UploadedFile $photo): Shinobi
