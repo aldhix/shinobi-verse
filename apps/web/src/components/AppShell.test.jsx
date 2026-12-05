@@ -3,6 +3,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
 
+// Dunia dimuat lazy (three.js): impor pertama di jsdom bisa > 1 detik
+const SLOW = { timeout: 10000 }
 const json = (status, data) => ({ ok: status < 400, status, json: async () => data })
 
 function renderAt(path) {
@@ -21,15 +23,15 @@ describe('AppShell (layout + rute)', () => {
 
   it('/ diarahkan ke halaman Dunia', async () => {
     renderAt('/')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dunia' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dunia' }, SLOW)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Dunia' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('klik menu membuka halaman itu; halaman belum jadi tampil "Segera hadir"', async () => {
+  it('klik menu membuka halaman itu (Dunia dimuat terpisah)', async () => {
     renderAt('/shinobi')
     fireEvent.click(await screen.findByRole('link', { name: 'Dunia' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dunia' })).toBeInTheDocument()
-    expect(screen.getByText(/segera hadir di F05/i)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dunia' }, SLOW)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Peta desa' })).toBeInTheDocument()
   })
 
   it('alamat langsung (refresh) tetap di halaman yang sama', async () => {
