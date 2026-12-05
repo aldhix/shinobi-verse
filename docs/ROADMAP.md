@@ -14,7 +14,7 @@ Daftar fitur dari analisis PRD/ide. Diisi Claude, satu baris per fitur, urut pri
 | F05 | Virtual World: map 3D isometrik low-poly bertema desa ninja + kamera zoom/rotasi/geser | ±90 menit | staging | feat/F05-virtual-world |
 | F06 | Avatar shinobi: 1 avatar per data, animasi jalan & idle, label nama mengikuti avatar | ±75 menit | staging | feat/F06-avatar |
 | F07 | Pergerakan otomatis avatar menghindari bangunan, pohon, penghalang | ±60 menit | staging | feat/F07-avoid-obstacles |
-| F08 | Sinkronisasi data ↔ dunia virtual tanpa refresh (tambah/ubah/hapus) | ±45 menit | belum | |
+| F08 | Sinkronisasi data ↔ dunia virtual tanpa refresh (tambah/ubah/hapus) | ±45 menit | staging | feat/F08-sync-world |
 | F09 | Kartu profil interaktif: klik avatar → foto, info lengkap, edit, hapus + konfirmasi | ±45 menit | belum | |
 | F10 | Dashboard: total shinobi/desa/klan, statistik per peringkat, world sebagai tampilan utama | ±45 menit | belum | |
 | F11 | Storage per environment: Cloudflare R2 (staging/production) + dokumen deploy | ±30 menit | belum | |

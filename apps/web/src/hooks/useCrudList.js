@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiDelete, apiGet } from '../lib/api'
 import { sortRows } from '../lib/masters'
+import { notifyChange } from '../lib/sync'
 
 // Status daftar CRUD bersama: muat, sisipkan/ganti baris, konfirmasi + hapus.
 export default function useCrudList(endpoint, { label, sortBy } = {}) {
@@ -29,9 +30,13 @@ export default function useCrudList(endpoint, { label, sortBy } = {}) {
     fetchRows()
   }
 
+  // Baris baru/berubah; tab lain (mis. Dunia) dikabari.
   const upsert = useCallback(
-    (row) => setRows((list) => sortRows([...(list || []).filter((r) => r.id !== row.id), row], sortBy)),
-    [sortBy],
+    (row) => {
+      setRows((list) => sortRows([...(list || []).filter((r) => r.id !== row.id), row], sortBy))
+      notifyChange(endpoint)
+    },
+    [endpoint, sortBy],
   )
 
   function saved(row) {
@@ -51,6 +56,7 @@ export default function useCrudList(endpoint, { label, sortBy } = {}) {
     try {
       await apiDelete(`${endpoint}/${deleting.id}`)
       setRows((list) => list.filter((r) => r.id !== deleting.id))
+      notifyChange(endpoint)
       setDeleting(null)
       setNotice(`${label} dihapus.`)
     } catch (err) {

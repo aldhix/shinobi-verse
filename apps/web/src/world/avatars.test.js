@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
-import { createAvatarLayer } from './avatars'
+import { FADE_TIME, createAvatarLayer } from './avatars'
 import { GRID } from './layout'
 
 const shinobi = (id, name, villageId = 1) => ({ id, name, village: { id: villageId, name: 'Desa' } })
@@ -31,9 +31,44 @@ describe('createAvatarLayer', () => {
     document.body.append(tobiLabel)
 
     layer.set([shinobi(1, 'Raiden Baru')])
+    const tobi = layer.group.children[1]
+    expect(tobi.getObjectByName('label').visible).toBe(false) // nama langsung disembunyikan
+    layer.update(FADE_TIME / 2)
+    expect(tobi.scale.x).toBeLessThan(1) // sedang mengecil
+
+    layer.update(FADE_TIME)
     expect(layer.group.children).toEqual([raiden])
     expect(labels(layer)).toEqual(['Raiden Baru'])
     expect(tobiLabel.isConnected).toBe(false) // label avatar yang dihapus ikut hilang dari layar
+  })
+
+  it('data pertama tampil langsung; avatar baru sesudahnya muncul dengan kepulan asap', () => {
+    const scene = new THREE.Scene()
+    const layer = createAvatarLayer(scene)
+    const puffs = scene.getObjectByName('puffs')
+    layer.set([shinobi(1, 'Raiden')])
+    expect(layer.group.children[0].scale.x).toBe(1)
+    expect(puffs.children).toHaveLength(0)
+
+    layer.set([shinobi(1, 'Raiden'), shinobi(2, 'Tobi')])
+    const tobi = layer.group.children[1]
+    expect(tobi.scale.x).toBeLessThan(0.01)
+    expect(puffs.children).toHaveLength(1)
+    layer.update(FADE_TIME / 2)
+    expect(tobi.scale.x).toBeGreaterThan(0.5)
+    layer.update(FADE_TIME)
+    expect(tobi.scale.x).toBe(1)
+    expect(puffs.children).toHaveLength(0) // asap sudah selesai dan dilepas
+  })
+
+  it('avatar yang sedang menghilang tidak berjalan', () => {
+    const layer = createAvatarLayer(new THREE.Scene(), () => 0.5)
+    layer.set([shinobi(1, 'Raiden')])
+    const avatar = layer.group.children[0]
+    layer.set([])
+    const start = avatar.position.clone()
+    layer.update(FADE_TIME * 0.9)
+    expect(avatar.position.distanceTo(start)).toBe(0)
   })
 
   it('update menggerakkan avatar dari waktu ke waktu', () => {
