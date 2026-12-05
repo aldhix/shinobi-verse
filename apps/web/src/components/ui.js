@@ -9,5 +9,5 @@ export const btnDanger =
   'rounded-md bg-red-500 px-4 py-2 font-bold text-malam hover:bg-red-400 disabled:opacity-60'
 export const alertClass = 'rounded-md bg-red-950 px-3 py-2 text-sm text-red-300'
 export const iconBtn = 'rounded-md p-2 text-kabut hover:bg-malam-3 hover:text-kertas'
-// Bingkai halaman Dunia: setinggi layar (HP: dikurangi bar atas 4rem + garis 1px).
-export const worldFrame = 'relative h-[calc(100dvh-4rem-1px)] overflow-hidden bg-malam md:h-dvh'
+// Bingkai Dunia publik: layar penuh (tanpa sidebar/bar admin).
+export const worldFrame = 'relative h-dvh overflow-hidden bg-malam'

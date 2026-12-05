@@ -18,23 +18,25 @@ describe('Sidebar', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('menampilkan semua menu dengan alamatnya', () => {
-    renderAt('/dunia')
-    const links = { Dunia: '/dunia', Shinobi: '/shinobi', Desa: '/master/desa', Klan: '/master/klan', Peringkat: '/master/peringkat', Elemen: '/master/elemen' }
+    renderAt('/admin')
+    const links = { Dashboard: '/admin', Shinobi: '/admin/shinobi', Desa: '/admin/master/desa', Klan: '/admin/master/klan', Peringkat: '/admin/master/peringkat', Elemen: '/admin/master/elemen' }
     for (const [name, href] of Object.entries(links)) {
       expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
     }
     expect(screen.getByText('Data Master')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Dunia' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Lihat Dunia publik' })).toHaveAttribute('href', '/')
   })
 
   it('menandai menu aktif sesuai alamat', () => {
-    renderAt('/master/klan')
+    renderAt('/admin/master/klan')
     expect(screen.getByRole('link', { name: 'Klan' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('link', { name: 'Dunia' })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current')
   })
 
   it('menampilkan nama admin, status API, dan tombol Keluar', async () => {
     const onLogout = vi.fn()
-    renderAt('/dunia', { onLogout })
+    renderAt('/admin', { onLogout })
     expect(screen.getByText('Hokage')).toBeInTheDocument()
     expect(await screen.findByText('API terhubung')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Keluar' }))
@@ -43,7 +45,7 @@ describe('Sidebar', () => {
 
   it('memanggil onNavigate saat menu diklik (menutup laci HP)', () => {
     const onNavigate = vi.fn()
-    renderAt('/dunia', { onNavigate })
+    renderAt('/admin', { onNavigate })
     fireEvent.click(screen.getByRole('link', { name: 'Shinobi' }))
     expect(onNavigate).toHaveBeenCalled()
   })

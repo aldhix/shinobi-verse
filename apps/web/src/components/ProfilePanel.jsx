@@ -1,25 +1,23 @@
-import { Pencil, Trash2, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
 import Avatar from './Avatar'
 import ElementChips from './ElementChips'
 import ElementStripe from './ElementStripe'
 import RankStamp from './RankStamp'
-import { btnGhost, btnPrimary, iconBtn } from './ui'
+import { iconBtn } from './ui'
 
-// Kartu profil di Dunia: panel kanan (HP: lembar dari bawah) dengan info lengkap + ubah/hapus.
-// escape=false saat dialog lain terbuka agar Esc hanya menutup dialog itu.
-export default function ProfilePanel({ shinobi, onClose, onEdit, onDelete, escape = true }) {
+// Kartu profil baca-saja di Dunia publik: panel kanan (HP: lembar dari bawah).
+export default function ProfilePanel({ shinobi, onClose }) {
   const titleId = useId()
   const closeRef = useRef(null)
-  const { name, village, clan, rank, elements, signature_jutsu: jutsu, bio } = shinobi
+  const { name, village, clan, rank, elements, signature_jutsu: jutsu } = shinobi
 
   useEffect(() => closeRef.current?.focus(), [shinobi.id])
   useEffect(() => {
-    if (!escape) return
     const onKey = (e) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [escape, onClose])
+  }, [onClose])
 
   const facts = [
     ['Peringkat', rank?.name],
@@ -58,21 +56,6 @@ export default function ProfilePanel({ shinobi, onClose, onEdit, onDelete, escap
             </dl>
           )}
           <ElementChips elements={elements} />
-          {bio && (
-            <section>
-              <h3 className="text-sm text-kabut">Biografi</h3>
-              <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-kertas/90">{bio}</p>
-            </section>
-          )}
-          <div className="flex gap-3 pt-1">
-            <button type="button" onClick={() => onEdit(shinobi)} className={`${btnPrimary} inline-flex flex-1 items-center justify-center gap-2`}>
-              <Pencil aria-hidden="true" className="size-4" /> Ubah
-            </button>
-            <button type="button" onClick={() => onDelete(shinobi)}
-              className={`${btnGhost} inline-flex items-center justify-center gap-2 hover:border-red-400 hover:text-red-300`}>
-              <Trash2 aria-hidden="true" className="size-4" /> Hapus
-            </button>
-          </div>
         </div>
       </div>
     </aside>

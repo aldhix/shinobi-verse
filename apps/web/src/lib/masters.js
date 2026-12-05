@@ -7,26 +7,26 @@ const nameCol = { key: 'name', label: 'Nama', primary: true }
 const descCol = { key: 'description', label: 'Deskripsi', muted: true }
 
 export const MASTERS = {
-  '/master/desa': {
+  '/admin/master/desa': {
     endpoint: '/villages',
     noun: 'desa',
     fields: [name, description],
     columns: [nameCol, descCol],
   },
-  '/master/klan': {
+  '/admin/master/klan': {
     endpoint: '/clans',
     noun: 'klan',
     fields: [name, { name: 'village_id', label: 'Desa', type: 'select', options: '/villages', required: true }, description],
     columns: [nameCol, { key: 'village.name', label: 'Desa' }, descCol],
   },
-  '/master/peringkat': {
+  '/admin/master/peringkat': {
     endpoint: '/ranks',
     noun: 'peringkat',
     sortBy: 'level',
     fields: [{ name: 'level', label: 'Tingkat', type: 'number', required: true, min: 1, max: 255 }, name],
     columns: [{ key: 'level', label: 'Tingkat', type: 'level' }, nameCol],
   },
-  '/master/elemen': {
+  '/admin/master/elemen': {
     endpoint: '/elements',
     noun: 'elemen',
     fields: [name, { name: 'color', label: 'Warna (hex)', type: 'color', required: true, initial: '#E8772E' }],

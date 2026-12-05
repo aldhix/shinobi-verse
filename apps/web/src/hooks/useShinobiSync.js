@@ -32,7 +32,7 @@ export default function useShinobiSync(world) {
       }
       busy = true
       try {
-        const data = await apiGet('/shinobis')
+        const data = await apiGet('/public/shinobis')
         if (!active) return
         const rows = Array.isArray(data) ? data : []
         world.setShinobis(rows)
@@ -58,7 +58,7 @@ export default function useShinobiSync(world) {
     const onVisible = () => !document.hidden && refresh()
     refresh()
     const timer = setInterval(refresh, POLL_MS)
-    const stopListening = onChange('/shinobis', refresh)
+    const stopListening = onChange('/shinobis', refresh) // admin di browser yang sama mengubah data
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       active = false

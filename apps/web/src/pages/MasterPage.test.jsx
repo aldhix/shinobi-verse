@@ -31,14 +31,14 @@ describe('MasterPage', () => {
 
   it('menampilkan daftar desa', async () => {
     stubApi({ 'GET /villages': [200, [{ id: 1, name: 'Desa Kabut Bambu', description: 'Berkabut' }]] })
-    show('/master/desa')
+    show('/admin/master/desa')
     expect(await screen.findByText('Desa Kabut Bambu')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'Desa' })).toBeInTheDocument()
   })
 
   it('daftar kosong mengajak menambah data', async () => {
     stubApi({ 'GET /villages': [200, []] })
-    show('/master/desa')
+    show('/admin/master/desa')
     expect(await screen.findByText(/belum ada desa/i)).toBeInTheDocument()
   })
 
@@ -48,7 +48,7 @@ describe('MasterPage', () => {
       'GET /villages': [200, [{ id: 2, name: 'Desa A' }, { id: 3, name: 'Desa B' }]],
       'POST /clans': (body) => [201, { id: 9, ...body, village: { id: 3, name: 'Desa B' } }],
     })
-    show('/master/klan')
+    show('/admin/master/klan')
     const row = (await screen.findByText('Klan Sayap Gagak')).closest('tr')
     expect(within(row).getByText('Desa A')).toBeInTheDocument()
 
@@ -70,7 +70,7 @@ describe('MasterPage', () => {
       'GET /elements': [200, []],
       'POST /elements': [422, { message: 'x', errors: { color: ['Warna harus kode hex, mis. #2E86DE.'] } }],
     })
-    show('/master/elemen')
+    show('/admin/master/elemen')
     fireEvent.click(await screen.findByRole('button', { name: 'Tambah elemen' }))
     const dialog = screen.getByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('Nama'), { target: { value: 'Es' } })
@@ -85,7 +85,7 @@ describe('MasterPage', () => {
       'GET /ranks': [200, [{ id: 4, name: 'Ninja Elit', level: 4 }]],
       'PUT /ranks/4': (body) => [200, { id: 4, ...body }],
     })
-    show('/master/peringkat')
+    show('/admin/master/peringkat')
     fireEvent.click(await screen.findByRole('button', { name: 'Ubah Ninja Elit' }))
     const dialog = screen.getByRole('dialog', { name: 'Ubah peringkat' })
     expect(within(dialog).getByLabelText('Tingkat')).toHaveValue(4)
@@ -99,7 +99,7 @@ describe('MasterPage', () => {
       'GET /villages': [200, [{ id: 1, name: 'Desa A' }]],
       'DELETE /villages/1': [409, { message: 'Desa ini masih dipakai 2 klan.' }],
     })
-    show('/master/desa')
+    show('/admin/master/desa')
     fireEvent.click(await screen.findByRole('button', { name: 'Hapus Desa A' }))
     const dialog = screen.getByRole('dialog', { name: 'Hapus desa?' })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Hapus' }))
@@ -109,7 +109,7 @@ describe('MasterPage', () => {
 
   it('hapus berhasil menghilangkan baris', async () => {
     stubApi({ 'GET /villages': [200, [{ id: 1, name: 'Desa A' }]], 'DELETE /villages/1': [204, null] })
-    show('/master/desa')
+    show('/admin/master/desa')
     fireEvent.click(await screen.findByRole('button', { name: 'Hapus Desa A' }))
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Hapus' }))
     expect(await screen.findByText(/belum ada desa/i)).toBeInTheDocument()
@@ -118,7 +118,7 @@ describe('MasterPage', () => {
 
   it('gagal memuat menampilkan pesan dan tombol coba lagi', async () => {
     stubApi({ 'GET /villages': [500, { message: 'Server error' }] })
-    show('/master/desa')
+    show('/admin/master/desa')
     expect(await screen.findByRole('alert')).toHaveTextContent(/gagal memuat/i)
     expect(screen.getByRole('button', { name: 'Coba lagi' })).toBeInTheDocument()
   })

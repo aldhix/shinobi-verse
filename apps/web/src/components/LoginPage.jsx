@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { login } from '../lib/auth'
 import Logo from './Logo'
 import { alertClass, inputClass } from './ui'
@@ -45,6 +46,7 @@ export default function LoginPage({ onLogin }) {
           className="w-full rounded-md bg-bara py-2 font-bold text-malam hover:bg-bara-terang disabled:opacity-60">
           {busy ? 'Memproses…' : 'Masuk'}
         </button>
+        <Link to="/" className="block text-center text-sm text-kabut hover:text-kertas">Kembali ke Dunia</Link>
       </form>
     </main>
   )
