@@ -26,6 +26,19 @@ export function createAvatarLayer(scene, rand = Math.random) {
   scene.add(group)
   const entries = new Map() // id → { villageId, model, label, walker }
 
+  // Petak yang dipakai avatar lain: petak sekarang + petak tujuan langkahnya.
+  const holds = (w, x, z) => (w.tile.x === x && w.tile.z === z) || (w.target?.x === x && w.target?.z === z)
+  const occupiedFor = (self) => (x, z) => {
+    for (const { walker } of entries.values()) if (walker !== self && holds(walker, x, z)) return true
+    return false
+  }
+
+  // Petak awal untuk avatar baru: urutan spawnTiles, lewati yang sedang dipakai.
+  function freeSpawns(count) {
+    const busy = occupiedFor(null)
+    return spawnTiles(count + entries.size).filter((t) => !busy(t.x, t.z))
+  }
+
   function place(entry) {
     const { x, z } = walkerPosition(entry.walker)
     entry.model.position.set(x, 0, z)
@@ -44,8 +57,9 @@ export function createAvatarLayer(scene, rand = Math.random) {
     const ids = new Set(list.map((s) => s.id))
     for (const id of [...entries.keys()]) if (!ids.has(id)) remove(id)
 
-    const tiles = spawnTiles(list.length)
-    list.forEach((s, i) => {
+    const tiles = freeSpawns(list.length)
+    let nextTile = 0
+    list.forEach((s) => {
       const villageId = s.village?.id ?? null
       const old = entries.get(s.id)
       if (old && old.villageId !== villageId) remove(s.id) // ganti desa → warna jubah baru
@@ -57,7 +71,7 @@ export function createAvatarLayer(scene, rand = Math.random) {
       const model = kit.create(villageId)
       const label = createLabel(s.name)
       model.add(label)
-      const walker = old?.walker ?? createWalker(tiles[i], rand)
+      const walker = old?.walker ?? createWalker(tiles[nextTile++], rand)
       const created = { villageId, model, label, walker }
       entries.set(s.id, created)
       group.add(model)
@@ -67,7 +81,7 @@ export function createAvatarLayer(scene, rand = Math.random) {
 
   function update(dt) {
     for (const entry of entries.values()) {
-      updateWalker(entry.walker, dt, rand)
+      updateWalker(entry.walker, dt, rand, occupiedFor(entry.walker))
       poseAvatar(entry.model, entry.walker.mode, entry.walker.phase)
       place(entry)
     }
