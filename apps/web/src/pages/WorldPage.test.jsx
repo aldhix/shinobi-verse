@@ -17,11 +17,15 @@ const fakeWorld = () => ({
   zoomBy: vi.fn(), rotateBy: vi.fn(), reset: vi.fn(), setShinobis: vi.fn(), selectShinobi: vi.fn(), dispose: vi.fn(),
 })
 const SHINOBIS = [{ id: 1, name: 'Raiden', village: { id: 1, name: 'Daun' } }]
+const STATS = { totals: { shinobi: 1, villages: 1, clans: 0 }, ranks: [{ id: 1, name: 'Genin', level: 1, count: 1 }] }
+// API palsu: /stats → ringkasan (bisa diganti), endpoint lain → data dari `others`
+const serve = (list, others = {}, stats = () => STATS) =>
+  apiGet.mockImplementation(async (url) => (url === '/stats' ? stats() : url === '/shinobis' ? list() : others[url]))
 
 describe('WorldPage', () => {
   beforeEach(() => {
     supportsWebGL.mockReturnValue(true)
-    apiGet.mockResolvedValue(SHINOBIS)
+    serve(() => SHINOBIS)
   })
   afterEach(() => vi.clearAllMocks())
 
@@ -73,10 +77,26 @@ describe('WorldPage', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
+  it('ringkasan desa tampil setelah data termuat: total + per peringkat', async () => {
+    createWorld.mockResolvedValue(fakeWorld())
+    render(<WorldPage page={page} />)
+    const totals = await screen.findByRole('list', { name: 'Total' })
+    expect(totals).toHaveTextContent('1shinobi1desa0klan')
+    expect(screen.getByRole('list', { name: 'Shinobi per peringkat' })).toHaveTextContent('Genin1')
+  })
+
+  it('ringkasan gagal dimuat: pesan di panel, peta tetap bisa dipakai', async () => {
+    createWorld.mockResolvedValue(fakeWorld())
+    serve(() => SHINOBIS, {}, () => { throw new Error('HTTP 500') })
+    render(<WorldPage page={page} />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/ringkasan gagal dimuat/i)
+    expect(screen.getByRole('button', { name: 'Perbesar' })).toBeInTheDocument()
+  })
+
   it('belum ada shinobi: peta tetap tampil tanpa pesan error', async () => {
     const world = fakeWorld()
     createWorld.mockResolvedValue(world)
-    apiGet.mockResolvedValue([])
+    serve(() => [])
     render(<WorldPage page={page} />)
     await waitFor(() => expect(world.setShinobis).toHaveBeenCalledWith([]))
     expect(screen.getByRole('button', { name: 'Perbesar' })).toBeInTheDocument()
@@ -103,7 +123,7 @@ describe('WorldPage', () => {
     for (let i = 0; i < 3; i++) await act(async () => vi.advanceTimersByTime(10_000))
     expect(screen.getByRole('alert')).toHaveTextContent(/sinkronisasi terputus/i)
 
-    apiGet.mockResolvedValue(SHINOBIS)
+    serve(() => SHINOBIS)
     await act(async () => vi.advanceTimersByTime(10_000))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     vi.useRealTimers()
@@ -119,8 +139,11 @@ describe('WorldPage', () => {
 
     // Buka halaman, tunggu avatar dimuat, lalu "klik" avatar lewat onPick dari createWorld.
     async function openWorld() {
+      serve(() => list, OPTIONS)
+      return openWorldWith()
+    }
+    async function openWorldWith() {
       list = [RAIDEN]
-      apiGet.mockImplementation(async (url) => (url === '/shinobis' ? list : OPTIONS[url]))
       world = fakeWorld()
       createWorld.mockResolvedValue(world)
       render(<WorldPage page={page} />)
@@ -137,6 +160,18 @@ describe('WorldPage', () => {
       await pick(null)
       expect(panel()).not.toBeInTheDocument()
       expect(world.selectShinobi).toHaveBeenLastCalledWith(null)
+    })
+
+    it('setelah hapus, ringkasan langsung diperbarui tanpa refresh', async () => {
+      let total = 1
+      serve(() => list, OPTIONS, () => ({ ...STATS, totals: { ...STATS.totals, shinobi: total } }))
+      const pick = await openWorldWith()
+      expect(await screen.findByRole('list', { name: 'Total' })).toHaveTextContent('1shinobi')
+      await pick(1)
+      fireEvent.click(screen.getByRole('button', { name: 'Hapus' }))
+      apiDelete.mockImplementation(async () => ((list = []), (total = 0)))
+      fireEvent.click(within(screen.getByRole('dialog', { name: 'Hapus shinobi?' })).getByRole('button', { name: 'Hapus' }))
+      await waitFor(() => expect(screen.getByRole('list', { name: 'Total' })).toHaveTextContent('0shinobi'))
     })
 
     it('Esc menutup panel', async () => {

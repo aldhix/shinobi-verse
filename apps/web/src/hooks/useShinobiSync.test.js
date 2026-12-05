@@ -86,7 +86,7 @@ describe('useShinobiSync', () => {
 
   it('mengembalikan daftar terbaru untuk kartu profil', async () => {
     const { result } = renderHook(() => useShinobiSync(world))
-    expect(result.current.list).toEqual([])
+    expect(result.current.list).toBe(null)
     await flush()
     expect(result.current.list).toEqual(LIST)
   })

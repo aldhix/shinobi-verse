@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import WorldControls from '../components/WorldControls'
 import WorldLoading from '../components/WorldLoading'
 import WorldProfile from '../components/WorldProfile'
+import WorldStats from '../components/WorldStats'
 import { alertClass, worldFrame } from '../components/ui'
 import useShinobiSync from '../hooks/useShinobiSync'
+import useStats from '../hooks/useStats'
 import { createWorld } from '../world/createWorld'
 import { supportsWebGL } from '../world/webgl'
 
@@ -23,7 +25,8 @@ export default function WorldPage({ page }) {
   const [hint, setHint] = useState(true)
   const [selectedId, setSelectedId] = useState(null) // avatar yang kartu profilnya terbuka
   const { problem: syncProblem, list, refresh } = useShinobiSync(world)
-  const selected = list.find((s) => s.id === selectedId) ?? null
+  const stats = useStats(list) // ringkasan dimuat ulang tiap daftar shinobi termuat
+  const selected = list?.find((s) => s.id === selectedId) ?? null
 
   useEffect(() => {
     if (!supported) return
@@ -76,6 +79,7 @@ export default function WorldPage({ page }) {
       {status === 'ready' && (
         <>
           <WorldControls world={world} />
+          <WorldStats stats={stats.stats} error={stats.error} />
           {selected && <WorldProfile shinobi={selected} onClose={closeProfile} onChanged={refresh} />}
           {hint && (
             <p className="pointer-events-none absolute bottom-6 left-6 right-24 text-sm text-kabut md:bottom-8 md:left-10">
