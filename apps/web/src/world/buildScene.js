@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { GRID, OBJECTS, PLAZA, RIVER, ROAD, objectCenter, tileCenter } from './layout'
 import { createKit } from './models'
 
-export const SKY = '#141c2d'
+const SKY = '#141c2d'
 
 // Kotak tipis di atas tanah untuk persegi panjang petak (jalan, alun-alun, tepian).
 function slab(rect, height, top, material) {

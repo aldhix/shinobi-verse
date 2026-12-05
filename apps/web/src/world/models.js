@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 // Model low-poly prosedural (tanpa file model). Tiap model berpusat di (0,0), alas di y=0.
 // Geometri & material dibuat sekali per kit lalu dipakai bersama semua salinan.
 
-export const PALETTE = {
+const PALETTE = {
   grass: '#4d7059',
   earth: '#8b7155',
   stone: '#8e8878',
