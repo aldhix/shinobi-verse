@@ -6,3 +6,15 @@ Daftar fitur dari analisis PRD/ide. Diisi Claude, satu baris per fitur, urut pri
 
 | No | Fitur | Estimasi | Status | Branch |
 |---|---|---|---|---|
+| F00 | Setup project: app `api` (Laravel) + `web` (React+Vite+Tailwind+Three.js), PROJECT.yaml, README, topologi deploy | ±40 menit | belum | |
+| F01 | Autentikasi: login & logout (API token + halaman login) | ±45 menit | belum | |
+| F02 | Shell UI bertema shinobi: layout, navigasi, tipografi, ikon | ±60 menit | belum | |
+| F03 | CRUD data master: desa, klan, peringkat ninja, elemen chakra | ±60 menit | belum | |
+| F04 | CRUD shinobi + upload/ganti/hapus foto (disk lokal; relasi ke data master) | ±75 menit | belum | |
+| F05 | Virtual World: map 3D isometrik low-poly bertema desa ninja + kamera zoom/rotasi/geser | ±90 menit | belum | |
+| F06 | Avatar shinobi: 1 avatar per data, animasi jalan & idle, label nama mengikuti avatar | ±75 menit | belum | |
+| F07 | Pergerakan otomatis avatar menghindari bangunan, pohon, penghalang | ±60 menit | belum | |
+| F08 | Sinkronisasi data ↔ dunia virtual tanpa refresh (tambah/ubah/hapus) | ±45 menit | belum | |
+| F09 | Kartu profil interaktif: klik avatar → foto, info lengkap, edit, hapus + konfirmasi | ±45 menit | belum | |
+| F10 | Dashboard: total shinobi/desa/klan, statistik per peringkat, world sebagai tampilan utama | ±45 menit | belum | |
+| F11 | Storage per environment: Cloudflare R2 (staging/production) + dokumen deploy | ±30 menit | belum | |
