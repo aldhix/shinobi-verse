@@ -13,4 +13,9 @@ class Village extends Model
     {
         return $this->hasMany(Clan::class);
     }
+
+    public function shinobis(): HasMany
+    {
+        return $this->hasMany(Shinobi::class);
+    }
 }

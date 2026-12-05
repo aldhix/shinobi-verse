@@ -8,3 +8,4 @@ export const btnGhost =
 export const btnDanger =
   'rounded-md bg-red-500 px-4 py-2 font-bold text-malam hover:bg-red-400 disabled:opacity-60'
 export const alertClass = 'rounded-md bg-red-950 px-3 py-2 text-sm text-red-300'
+export const iconBtn = 'rounded-md p-2 text-kabut hover:bg-malam-3 hover:text-kertas'

@@ -24,6 +24,7 @@ Satu-satunya daftar variabel project. Setiap variabel baru: tambah di `.env.exam
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` | api | tidak | Laravel Cloud (otomatis dari database MySQL) | otomatis | otomatis |
 | `DB_PASSWORD` | api | **ya** | Laravel Cloud (otomatis) | _(jangan ditulis)_ | _(jangan ditulis)_ |
 | `APP_KEY` | api | **ya** | Laravel Cloud (otomatis) | _(jangan ditulis)_ | _(jangan ditulis)_ |
+| `SHINOBI_DISK` | api | tidak | Laravel Cloud → Environment variables | `public` (R2 di F11) | `public` (R2 di F11) |
 
 Lokal: `.env` di folder app, dibuat owner sekali: `cp .env.example .env` (lalu isi nilainya). Nilai secret tidak pernah ditulis di sini atau di repo.
 

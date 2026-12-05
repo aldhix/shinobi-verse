@@ -1,5 +1,6 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { apiGet } from '../lib/api'
+import FormField from './FormField'
 import { alertClass, btnGhost, btnPrimary, inputClass } from './ui'
 
 const toNumber = (v) => (v === '' ? null : Number(v))
@@ -46,24 +47,19 @@ export default function MasterForm({ fields, item, onSubmit, onCancel }) {
 }
 
 function Field({ field, value, error, onChange }) {
-  const id = useId()
-  const props = {
-    id,
-    value: value ?? '',
-    onChange: (e) => onChange(e.target.value),
-    required: field.required,
-    maxLength: field.maxLength,
-    'aria-invalid': error ? 'true' : undefined,
-    'aria-describedby': error ? `${id}-err` : undefined,
-    className: inputClass,
-  }
-
   return (
-    <div className="space-y-1">
-      <label htmlFor={id} className="block text-sm text-kertas/80">{field.label}</label>
-      <Control field={field} props={props} value={value} onChange={onChange} />
-      {error && <p id={`${id}-err`} className="text-sm text-red-300">{error}</p>}
-    </div>
+    <FormField label={field.label} error={error}>
+      {(aria) => (
+        <Control field={field} value={value} onChange={onChange} props={{
+          ...aria,
+          value: value ?? '',
+          onChange: (e) => onChange(e.target.value),
+          required: field.required,
+          maxLength: field.maxLength,
+          className: inputClass,
+        }} />
+      )}
+    </FormField>
   )
 }
 

@@ -9,7 +9,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(MasterDataSeeder::class);
+        $this->call([MasterDataSeeder::class, ShinobiSeeder::class]);
 
         $email = config('admin.email');
         $password = config('admin.password');

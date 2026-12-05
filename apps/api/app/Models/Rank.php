@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Rank extends Model
 {
@@ -11,5 +12,10 @@ class Rank extends Model
     protected function casts(): array
     {
         return ['level' => 'integer'];
+    }
+
+    public function shinobis(): HasMany
+    {
+        return $this->hasMany(Shinobi::class);
     }
 }

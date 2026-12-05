@@ -3,14 +3,20 @@
 namespace App\Services;
 
 use App\Exceptions\MasterDataInUseException;
+use App\Models\Clan;
+use App\Models\Element;
+use App\Models\Rank;
 use App\Models\Village;
 use Illuminate\Database\Eloquent\Model;
 
 class MasterDataService
 {
-    /** Model => [label, [relasi => label pemakai]]. Tambah relasi shinobi di F04. */
+    /** Model => [label, [relasi => label pemakai]]. */
     private const USAGES = [
-        Village::class => ['Desa', ['clans' => 'klan']],
+        Village::class => ['Desa', ['clans' => 'klan', 'shinobis' => 'shinobi']],
+        Clan::class => ['Klan', ['shinobis' => 'shinobi']],
+        Rank::class => ['Peringkat', ['shinobis' => 'shinobi']],
+        Element::class => ['Elemen', ['shinobis' => 'shinobi']],
     ];
 
     /** @throws MasterDataInUseException bila data masih dipakai */
