@@ -88,6 +88,23 @@ describe('WorldPage', () => {
     expect(screen.getByRole('button', { name: 'Perbesar' })).toBeInTheDocument()
   })
 
+  it('sinkronisasi gagal 3x setelah berhasil: pesan terputus, lalu hilang saat pulih', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const world = fakeWorld()
+    createWorld.mockResolvedValue(world)
+    render(<WorldPage page={page} />)
+    await waitFor(() => expect(world.setShinobis).toHaveBeenCalledWith(SHINOBIS))
+
+    apiGet.mockRejectedValue(new Error('HTTP 500'))
+    for (let i = 0; i < 3; i++) await act(async () => vi.advanceTimersByTime(10_000))
+    expect(screen.getByRole('alert')).toHaveTextContent(/sinkronisasi terputus/i)
+
+    apiGet.mockResolvedValue(SHINOBIS)
+    await act(async () => vi.advanceTimersByTime(10_000))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
   it('browser tanpa WebGL: pesan jelas, tanpa tombol kamera', () => {
     supportsWebGL.mockReturnValue(false)
     render(<WorldPage page={page} />)
