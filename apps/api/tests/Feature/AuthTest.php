@@ -72,6 +72,13 @@ class AuthTest extends TestCase
             ->assertJsonPath('email', 'admin@shinobi.test');
     }
 
+    public function test_dibuka_dari_browser_tanpa_login_tetap_json_401(): void
+    {
+        $this->get('/api/me', ['Accept' => 'text/html'])
+            ->assertUnauthorized()
+            ->assertExactJson(['message' => 'Unauthenticated.']);
+    }
+
     public function test_logout_menghapus_token(): void
     {
         $token = $this->admin()->createToken('web')->plainTextToken;
