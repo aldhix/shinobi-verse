@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { login } from '../lib/auth'
 import Logo from './Logo'
-
-const inputClass =
-  'w-full rounded-md border border-malam-3 bg-malam px-3 py-2 text-kertas focus:border-bara focus:outline-none'
+import { alertClass, inputClass } from './ui'
 
 export default function LoginPage({ onLogin }) {
   const [email, setEmail] = useState('')
@@ -41,7 +39,7 @@ export default function LoginPage({ onLogin }) {
             onChange={(e) => setPassword(e.target.value)} className={inputClass} />
         </label>
 
-        {error && <p role="alert" className="rounded-md bg-red-950 px-3 py-2 text-sm text-red-300">{error}</p>}
+        {error && <p role="alert" className={alertClass}>{error}</p>}
 
         <button type="submit" disabled={busy}
           className="w-full rounded-md bg-bara py-2 font-bold text-malam hover:bg-bara-terang disabled:opacity-60">

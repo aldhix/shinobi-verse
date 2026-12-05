@@ -12,7 +12,7 @@ function renderAt(path) {
 describe('AppShell (layout + rute)', () => {
   beforeEach(() => {
     localStorage.setItem('sv_token', 't')
-    vi.stubGlobal('fetch', vi.fn(async (url) => (url.endsWith('/me') ? json(200, { name: 'Hokage' }) : json(200, {}))))
+    vi.stubGlobal('fetch', vi.fn(async (url) => (url.endsWith('/me') ? json(200, { name: 'Hokage' }) : json(200, []))))
   })
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -27,9 +27,9 @@ describe('AppShell (layout + rute)', () => {
 
   it('klik menu membuka halaman itu; halaman belum jadi tampil "Segera hadir"', async () => {
     renderAt('/dunia')
-    fireEvent.click(await screen.findByRole('link', { name: 'Klan' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Klan' })).toBeInTheDocument()
-    expect(screen.getByText(/segera hadir di F03/i)).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('link', { name: 'Shinobi' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Shinobi' })).toBeInTheDocument()
+    expect(screen.getByText(/segera hadir di F04/i)).toBeInTheDocument()
   })
 
   it('alamat langsung (refresh) tetap di halaman yang sama', async () => {

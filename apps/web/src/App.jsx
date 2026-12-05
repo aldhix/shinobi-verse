@@ -3,8 +3,10 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/AppShell'
 import LoginPage from './components/LoginPage'
 import { fetchMe, getToken, logout, onUnauthorized } from './lib/auth'
+import { MASTERS } from './lib/masters'
 import { ALL_PAGES } from './navigation'
 import ComingSoon from './pages/ComingSoon'
+import MasterPage from './pages/MasterPage'
 
 // session: 'checking' | 'error' | null (belum login) | objek user
 export default function App() {
@@ -48,11 +50,19 @@ export default function App() {
   return (
     <Routes>
       <Route element={<AppShell user={session} onLogout={handleLogout} />}>
-        {ALL_PAGES.map((page) => <Route key={page.to} path={page.to} element={<ComingSoon page={page} />} />)}
+        {ALL_PAGES.map((page) => (
+          <Route key={page.to} path={page.to} element={pageElement(page)} />
+        ))}
         <Route path="*" element={<Navigate to="/dunia" replace />} />
       </Route>
     </Routes>
   )
+}
+
+function pageElement(page) {
+  const master = MASTERS[page.to]
+  // key: ganti menu master = halaman baru (state tidak terbawa)
+  return master ? <MasterPage key={page.to} page={page} master={master} /> : <ComingSoon page={page} />
 }
 
 function Centered({ children }) {
