@@ -24,7 +24,9 @@ Satu-satunya daftar variabel project. Setiap variabel baru: tambah di `.env.exam
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` | api | tidak | Laravel Cloud (otomatis dari database MySQL) | otomatis | otomatis |
 | `DB_PASSWORD` | api | **ya** | Laravel Cloud (otomatis) | _(jangan ditulis)_ | _(jangan ditulis)_ |
 | `APP_KEY` | api | **ya** | Laravel Cloud (otomatis) | _(jangan ditulis)_ | _(jangan ditulis)_ |
-| `SHINOBI_DISK` | api | tidak | Laravel Cloud → Environment variables | `public` (R2 di F11) | `public` (R2 di F11) |
+| `SHINOBI_DISK` | api | tidak | Laravel Cloud → Environment variables | `s3` | `s3` |
+| `AWS_BUCKET`, `AWS_DEFAULT_REGION`, `AWS_URL`, `AWS_ENDPOINT`, `AWS_USE_PATH_STYLE_ENDPOINT`, `AWS_ACCESS_KEY_ID` | api | tidak | Laravel Cloud (otomatis dari bucket yang di-attach, disk `s3`) | otomatis | otomatis |
+| `AWS_SECRET_ACCESS_KEY` | api | **ya** | Laravel Cloud (otomatis dari bucket) | _(jangan ditulis)_ | _(jangan ditulis)_ |
 
 Lokal: `.env` di folder app, dibuat owner sekali: `cp .env.example .env` (lalu isi nilainya). Nilai secret tidak pernah ditulis di sini atau di repo.
 
@@ -34,3 +36,18 @@ Tulis hanya langkah yang tidak otomatis, mis. migrasi database sekali jalan.
 Format: langkah bernomor, perintah siap salin, hasil yang benar.
 
 Setup staging: lihat `docs/kit/STAGING.md`.
+
+### Bucket foto shinobi (F11, sekali per environment)
+
+Foto lokal tetap di disk `public`. Staging dan production memakai bucket Laravel Cloud (berbasis Cloudflare R2), satu bucket per environment.
+
+1. Laravel Cloud → **Resources / Object Storage** → **Create bucket**.
+   - Nama: `shinobi-staging` (production: `shinobi-production`).
+   - Visibility: **Public** (foto tampil di dunia publik tanpa login).
+2. Buka environment (staging / production) → **Attach** bucket tadi.
+   - Disk name: `s3`.
+   - Hasil benar: variabel `AWS_*` terisi otomatis (tidak perlu diketik).
+3. Environment variables → isi `SHINOBI_DISK=s3` → **Save** → **Deploy** ulang.
+4. Cek: login admin → ubah satu shinobi → unggah foto → foto tampil. Klik kanan foto → buka di tab baru: alamatnya domain bucket (bukan `/storage/...`).
+
+Catatan: foto lama yang terunggah sebelum langkah ini (di disk `public` server) tidak ikut pindah. Unggah ulang bila perlu.
