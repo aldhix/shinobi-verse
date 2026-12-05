@@ -16,6 +16,8 @@ const COLORS = {
   scarf: '#b8452a',
 }
 
+const SHADOW_PARTS = new Set(['robe', 'head', 'leg'])
+
 const box = (w, h, d, y = 0) => new THREE.BoxGeometry(w, h, d).translate(0, y, 0)
 
 export const villageColor = (villageId) =>
@@ -48,7 +50,7 @@ export function createAvatarKit() {
     const mesh = new THREE.Mesh(geo[g], m)
     mesh.name = name
     mesh.position.set(x, y, z)
-    mesh.castShadow = true
+    mesh.castShadow = SHADOW_PARTS.has(g) // bagian kecil tanpa bayangan: hemat GPU saat avatar banyak
     return mesh
   }
   const pivot = (name, x, y, ...children) => {
@@ -94,10 +96,8 @@ export function createAvatarKit() {
 
 // Atur pose per frame. phase = waktu berjalan (detik) milik walker.
 export function poseAvatar(avatar, mode, phase) {
-  const [legL, legR, body] = avatar.children
-  const armL = body.getObjectByName('armL')
-  const armR = body.getObjectByName('armR')
-  const tail = body.getObjectByName('scarfTail')
+  const [legL, legR, body, armL, armR, tail] = ['legL', 'legR', 'body', 'armL', 'armR', 'scarfTail']
+    .map((name) => avatar.getObjectByName(name))
   if (mode === 'walk') {
     const s = Math.sin(phase * Math.PI * 2 * 1.6)
     legL.rotation.x = s * 0.6
