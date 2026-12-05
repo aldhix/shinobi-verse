@@ -3,10 +3,12 @@ import { CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
 import { createAvatarLayer } from './avatars'
 import { buildScene } from './buildScene'
 import { createCameraRig } from './cameraRig'
+import { createPicker } from './picker'
 
 // Pasang dunia 3D ke elemen container: renderer + scene + kamera + loop gambar + resize.
-// Mengembalikan kontrol kamera dan dispose() untuk membersihkan semuanya.
-export async function createWorld(container) {
+// onPick(id | null): klik pada avatar (id shinobi) atau area kosong (null).
+// Mengembalikan kontrol kamera, setShinobis, selectShinobi, dan dispose() untuk membersihkan semuanya.
+export async function createWorld(container, { onPick = () => {} } = {}) {
   const width = container.clientWidth || 1
   const height = container.clientHeight || 1
 
@@ -21,6 +23,7 @@ export async function createWorld(container) {
   const { scene, dispose: disposeScene } = buildScene()
   const rig = createCameraRig(renderer.domElement, width, height)
   const avatars = createAvatarLayer(scene)
+  const stopPicking = createPicker(renderer.domElement, rig.camera, avatars.group, onPick)
 
   // Label nama (HTML) di atas kanvas; tidak menangkap klik agar kontrol kamera tetap jalan.
   const labels = new CSS2DRenderer()
@@ -30,6 +33,7 @@ export async function createWorld(container) {
 
   function dispose() {
     renderer.setAnimationLoop(null)
+    stopPicking()
     observer.disconnect()
     rig.dispose()
     avatars.dispose()
@@ -67,5 +71,5 @@ export async function createWorld(container) {
     labels.render(scene, rig.camera)
   })
 
-  return { zoomBy: rig.zoomBy, rotateBy: rig.rotateBy, reset: rig.reset, setShinobis: avatars.set, dispose }
+  return { zoomBy: rig.zoomBy, rotateBy: rig.rotateBy, reset: rig.reset, setShinobis: avatars.set, selectShinobi: avatars.select, dispose }
 }

@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
 import { createAvatarKit, poseAvatar } from './avatar'
 import { createPuffLayer } from './puff'
+import { createSelectionRing } from './selection'
 import { createWalker, spawnTiles, updateWalker, walkerPosition } from './walker'
 
 // Kelompok avatar shinobi di dunia: satu avatar + label nama per data, digerakkan walker.
@@ -31,6 +32,9 @@ export function createAvatarLayer(scene, rand = Math.random) {
   group.name = 'avatars'
   scene.add(group)
   const puffs = createPuffLayer(scene, rand)
+  const ring = createSelectionRing(scene)
+  let selected = null // id shinobi yang kartunya terbuka: berhenti jalan + disorot
+  let clock = 0
   const entries = new Map() // id → { villageId, model, label, walker, appear, leave }
   let first = true // data pertama: avatar langsung tampil tanpa efek
 
@@ -109,6 +113,7 @@ export function createAvatarLayer(scene, rand = Math.random) {
         return
       }
       const model = kit.create(villageId)
+      model.userData.shinobiId = s.id
       const label = createLabel(s.name)
       model.add(label)
       const walker = old?.walker ?? createWalker(tiles[nextTile++], rand)
@@ -123,7 +128,12 @@ export function createAvatarLayer(scene, rand = Math.random) {
     })
   }
 
+  function select(id) {
+    selected = id
+  }
+
   function update(dt) {
+    clock += dt
     puffs.update(dt)
     for (const [id, entry] of [...entries]) {
       if (!animate(entry, dt)) {
@@ -131,18 +141,25 @@ export function createAvatarLayer(scene, rand = Math.random) {
         continue
       }
       if (entry.leave != null) continue // yang sedang menghilang berhenti di tempat
+      if (id === selected) {
+        poseAvatar(entry.model, 'idle', entry.walker.phase) // diam menunggu selama kartunya terbuka
+        continue
+      }
       updateWalker(entry.walker, dt, rand, occupiedFor(entry.walker))
       poseAvatar(entry.model, entry.walker.mode, entry.walker.phase)
       place(entry)
     }
+    const target = entries.get(selected)
+    ring.follow(target && target.leave == null ? target.model.position : null, clock)
   }
 
   function dispose() {
     for (const id of [...entries.keys()]) remove(id)
     scene.remove(group)
     puffs.dispose()
+    ring.dispose()
     kit.dispose()
   }
 
-  return { group, set, update, dispose }
+  return { group, set, select, update, dispose }
 }

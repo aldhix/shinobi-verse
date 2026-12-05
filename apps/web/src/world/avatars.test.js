@@ -102,6 +102,46 @@ describe('createAvatarLayer', () => {
     expect(new Set(tiles).size).toBe(3)
   })
 
+  it('tiap avatar membawa id shinobi + area klik tak terlihat', () => {
+    const layer = createAvatarLayer(new THREE.Scene())
+    layer.set([shinobi(4, 'Raiden')])
+    const avatar = layer.group.children[0]
+    expect(avatar.userData.shinobiId).toBe(4)
+    expect(avatar.getObjectByName('hit').material.visible).toBe(false)
+  })
+
+  it('select: avatar berhenti + cincin sorot; select(null) → jalan lagi', () => {
+    const scene = new THREE.Scene()
+    const layer = createAvatarLayer(scene, () => 0.5)
+    layer.set([shinobi(1, 'Raiden')])
+    const avatar = layer.group.children[0]
+    const ring = scene.getObjectByName('selection')
+    expect(ring.visible).toBe(false)
+
+    layer.select(1)
+    const start = avatar.position.clone()
+    for (let i = 0; i < 200; i++) layer.update(0.05)
+    expect(avatar.position.distanceTo(start)).toBe(0)
+    expect(ring.visible).toBe(true)
+    expect(ring.position.x).toBe(avatar.position.x)
+    expect(ring.position.z).toBe(avatar.position.z)
+
+    layer.select(null)
+    for (let i = 0; i < 200; i++) layer.update(0.05)
+    expect(ring.visible).toBe(false)
+    expect(avatar.position.distanceTo(start)).toBeGreaterThan(0.5)
+  })
+
+  it('avatar terpilih dihapus → cincin sorot ikut hilang', () => {
+    const scene = new THREE.Scene()
+    const layer = createAvatarLayer(scene)
+    layer.set([shinobi(1, 'Raiden')])
+    layer.select(1)
+    layer.set([])
+    layer.update(FADE_TIME * 2)
+    expect(scene.getObjectByName('selection').visible).toBe(false)
+  })
+
   it('dispose membersihkan avatar dari scene', () => {
     const scene = new THREE.Scene()
     const layer = createAvatarLayer(scene)

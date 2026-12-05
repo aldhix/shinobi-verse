@@ -1,17 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import WorldPage from './WorldPage'
 import { NAV_ITEMS } from '../navigation'
 import { supportsWebGL } from '../world/webgl'
 import { createWorld } from '../world/createWorld'
-import { apiGet } from '../lib/api'
+import { apiDelete, apiGet, apiPost } from '../lib/api'
+import { notifyChange } from '../lib/sync'
 
 vi.mock('../world/webgl', () => ({ supportsWebGL: vi.fn() }))
 vi.mock('../world/createWorld', () => ({ createWorld: vi.fn() }))
-vi.mock('../lib/api', () => ({ apiGet: vi.fn() }))
+vi.mock('../lib/api', () => ({ apiGet: vi.fn(), apiPost: vi.fn(), apiDelete: vi.fn() }))
+vi.mock('../lib/sync', async (original) => ({ ...(await original()), notifyChange: vi.fn() }))
 
 const page = NAV_ITEMS.find((p) => p.to === '/dunia')
-const fakeWorld = () => ({ zoomBy: vi.fn(), rotateBy: vi.fn(), reset: vi.fn(), setShinobis: vi.fn(), dispose: vi.fn() })
+const fakeWorld = () => ({
+  zoomBy: vi.fn(), rotateBy: vi.fn(), reset: vi.fn(), setShinobis: vi.fn(), selectShinobi: vi.fn(), dispose: vi.fn(),
+})
 const SHINOBIS = [{ id: 1, name: 'Raiden', village: { id: 1, name: 'Daun' } }]
 
 describe('WorldPage', () => {
@@ -103,6 +107,90 @@ describe('WorldPage', () => {
     await act(async () => vi.advanceTimersByTime(10_000))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     vi.useRealTimers()
+  })
+
+  describe('kartu profil', () => {
+    const RAIDEN = {
+      id: 1, name: 'Raiden', signature_jutsu: 'Tebasan Petir', bio: null, photo_url: null,
+      village: { id: 1, name: 'Daun' }, clan: null, rank: { id: 1, name: 'Genin', level: 1 }, elements: [],
+    }
+    const OPTIONS = { '/villages': [{ id: 1, name: 'Daun' }], '/clans': [], '/ranks': [{ id: 1, name: 'Genin' }], '/elements': [] }
+    let list, world
+
+    // Buka halaman, tunggu avatar dimuat, lalu "klik" avatar lewat onPick dari createWorld.
+    async function openWorld() {
+      list = [RAIDEN]
+      apiGet.mockImplementation(async (url) => (url === '/shinobis' ? list : OPTIONS[url]))
+      world = fakeWorld()
+      createWorld.mockResolvedValue(world)
+      render(<WorldPage page={page} />)
+      await waitFor(() => expect(world.setShinobis).toHaveBeenCalledWith(list))
+      return (id) => act(() => createWorld.mock.calls[0][1].onPick(id))
+    }
+    const panel = () => screen.queryByRole('complementary', { name: 'Raiden' })
+
+    it('klik avatar membuka panel + menyorot avatar; klik area kosong menutup', async () => {
+      const pick = await openWorld()
+      await pick(1)
+      expect(panel()).toHaveTextContent('Tebasan Petir')
+      expect(world.selectShinobi).toHaveBeenLastCalledWith(1)
+      await pick(null)
+      expect(panel()).not.toBeInTheDocument()
+      expect(world.selectShinobi).toHaveBeenLastCalledWith(null)
+    })
+
+    it('Esc menutup panel', async () => {
+      const pick = await openWorld()
+      await pick(1)
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(panel()).not.toBeInTheDocument()
+    })
+
+    it('Ubah → simpan: data dimuat ulang, panel menampilkan nama baru, tab lain dikabari', async () => {
+      const pick = await openWorld()
+      await pick(1)
+      fireEvent.click(screen.getByRole('button', { name: 'Ubah' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Ubah shinobi' })
+      await waitFor(() => expect(within(dialog).getByLabelText(/desa/i)).toHaveValue('1'))
+      apiPost.mockImplementation(async () => {
+        list = [{ ...RAIDEN, name: 'Raiden Baru' }]
+        return list[0]
+      })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Simpan' }))
+      expect(await screen.findByRole('complementary', { name: 'Raiden Baru' })).toBeInTheDocument()
+      expect(apiPost).toHaveBeenCalledWith('/shinobis/1', expect.any(FormData))
+      expect(notifyChange).toHaveBeenCalledWith('/shinobis')
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('Hapus: Batal tidak menghapus; konfirmasi menghapus dan menutup panel', async () => {
+      const pick = await openWorld()
+      await pick(1)
+      fireEvent.click(screen.getByRole('button', { name: 'Hapus' }))
+      let dialog = screen.getByRole('dialog', { name: 'Hapus shinobi?' })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Batal' }))
+      expect(apiDelete).not.toHaveBeenCalled()
+      expect(panel()).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Hapus' }))
+      dialog = screen.getByRole('dialog', { name: 'Hapus shinobi?' })
+      apiDelete.mockImplementation(async () => (list = []))
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Hapus' }))
+      await waitFor(() => expect(panel()).not.toBeInTheDocument())
+      expect(apiDelete).toHaveBeenCalledWith('/shinobis/1')
+      expect(notifyChange).toHaveBeenCalledWith('/shinobis')
+      expect(world.selectShinobi).toHaveBeenLastCalledWith(null)
+    })
+
+    it('shinobi terpilih dihapus di tab lain → panel tertutup saat data berikutnya tiba', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      const pick = await openWorld()
+      await pick(1)
+      list = []
+      await act(async () => vi.advanceTimersByTime(10_000))
+      expect(panel()).not.toBeInTheDocument()
+      vi.useRealTimers()
+    })
   })
 
   it('browser tanpa WebGL: pesan jelas, tanpa tombol kamera', () => {

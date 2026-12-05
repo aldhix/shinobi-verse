@@ -19,6 +19,12 @@
   --color-lentera: #f2c14e;
   --color-kertas: #ede6d6;
   --color-kabut: #8a93a6;
+
+  /* Panel profil di Dunia: masuk singkat dari bawah */
+  --animate-panel-in: panel-in 180ms ease-out;
+  @keyframes panel-in {
+    from { opacity: 0; transform: translateY(0.75rem); }
+  }
 }
 
 @layer base {
