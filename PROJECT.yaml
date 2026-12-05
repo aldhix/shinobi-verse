@@ -4,8 +4,8 @@
 schema_version: 1
 
 project:
-  id: "<isi-id-project>"          # huruf kecil dan tanda hubung, mis. toko-online
-  name: "<Nama Project>"
+  id: shinobi-verse
+  name: "Shinobi Verse"
   mode: new                       # new = project baru | adopted = kit dipasang ke codebase existing
   default_branch: production      # push ke sini = production (rilis)
   staging_branch: main            # push ke sini = staging (uji online)
@@ -15,4 +15,32 @@ toolkit:
 
 # Wajib per aplikasi: id, path, type (api|web|monolith|worker|library), status, commands.test
 # commands.dev (api/web/monolith): dipakai scripts/dev.sh untuk UAT lokal
-apps: []
+apps:
+  - id: api
+    path: apps/api
+    type: api
+    stack: { language: php, framework: laravel }
+    status: active
+    depends_on: [mysql]
+    commands:
+      install: composer install
+      test: php artisan test
+      dev: php artisan serve --port=8000
+      build: "true"
+      lint: vendor/bin/pint --test
+    ci:
+      paths: ["apps/api/**"]
+  - id: web
+    path: apps/web
+    type: web
+    stack: { language: javascript, framework: react-vite, styling: tailwindcss, 3d: threejs }
+    status: active
+    depends_on: [api]
+    commands:
+      install: npm ci
+      test: npm test
+      dev: npm run dev
+      build: npm run build
+      lint: npm run lint
+    ci:
+      paths: ["apps/web/**"]

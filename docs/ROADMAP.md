@@ -6,7 +6,7 @@ Daftar fitur dari analisis PRD/ide. Diisi Claude, satu baris per fitur, urut pri
 
 | No | Fitur | Estimasi | Status | Branch |
 |---|---|---|---|---|
-| F00 | Setup project: app `api` (Laravel) + `web` (React+Vite+Tailwind+Three.js), PROJECT.yaml, README, topologi deploy | ±40 menit | sedang | feat/F00-setup |
+| F00 | Setup project: app `api` (Laravel) + `web` (React+Vite+Tailwind+Three.js), PROJECT.yaml, README, topologi deploy | ±40 menit | UAT lokal | feat/F00-setup |
 | F01 | Autentikasi: login & logout (API token + halaman login) | ±45 menit | belum | |
 | F02 | Shell UI bertema shinobi: layout, navigasi, tipografi, ikon | ±60 menit | belum | |
 | F03 | CRUD data master: desa, klan, peringkat ninja, elemen chakra | ±60 menit | belum | |
