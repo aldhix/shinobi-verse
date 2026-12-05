@@ -64,7 +64,7 @@ export default function WorldPage({ signedIn = false }) {
       <div ref={mapRef} role="region" aria-label="Peta desa" onPointerDown={hideHint} onWheel={hideHint}
         className="absolute inset-0" />
 
-      <header className="pointer-events-none absolute left-6 top-6 max-w-sm md:left-10 md:top-8">
+      <header className="pointer-events-none absolute left-6 right-20 top-6 md:left-10 md:right-auto md:top-8 md:max-w-sm">
         <div className="flex flex-wrap items-center gap-4">
           <Logo />
           <Link to={signedIn ? '/admin' : '/login'}

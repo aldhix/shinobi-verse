@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChartColumn, ChevronDown, ChevronUp } from 'lucide-react'
 import StatsSummary from './StatsSummary'
 
 export const STORAGE_KEY = 'shinobi-verse:world-stats'
@@ -24,11 +24,13 @@ export default function WorldStats({ stats, error }) {
   const Chevron = open ? ChevronUp : ChevronDown
   return (
     <aside aria-label="Ringkasan desa"
-      className="absolute right-6 top-6 w-64 rounded-lg border border-malam-3 bg-malam-2/90 shadow-lg backdrop-blur md:right-8 md:top-8 md:w-72">
-      <button type="button" onClick={toggle} aria-expanded={open}
-        className="flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left font-display text-lg font-bold text-kertas hover:text-lentera">
-        Ringkasan desa
-        <Chevron aria-hidden="true" className="size-5 text-kabut" strokeWidth={1.75} />
+      className={`absolute right-6 top-6 rounded-lg border border-malam-3 bg-malam-2/90 shadow-lg backdrop-blur md:right-8 md:top-8 md:w-72 ${open ? 'w-64' : 'w-auto'}`}>
+      {/* HP + ciut: hanya ikon, agar logo dan tombol Masuk admin tidak tertutup */}
+      <button type="button" onClick={toggle} aria-expanded={open} title="Ringkasan desa"
+        className={`flex w-full items-center justify-between gap-3 rounded-lg py-3 text-left font-display text-lg font-bold text-kertas hover:text-lentera ${open ? 'px-4' : 'px-3 md:px-4'}`}>
+        {!open && <ChartColumn aria-hidden="true" className="size-5 md:hidden" strokeWidth={1.75} />}
+        <span className={open ? '' : 'sr-only md:not-sr-only'}>Ringkasan desa</span>
+        <Chevron aria-hidden="true" className={`size-5 text-kabut ${open ? '' : 'hidden md:block'}`} strokeWidth={1.75} />
       </button>
       {open && <div className="px-4 pb-4"><StatsSummary stats={stats} error={error} /></div>}
     </aside>
