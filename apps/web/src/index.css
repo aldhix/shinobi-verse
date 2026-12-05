@@ -1,1 +1,38 @@
+@import "@fontsource/shippori-mincho/600.css";
+@import "@fontsource/shippori-mincho/800.css";
+@import "@fontsource/zen-kaku-gothic-new/400.css";
+@import "@fontsource/zen-kaku-gothic-new/500.css";
+@import "@fontsource/zen-kaku-gothic-new/700.css";
 @import "tailwindcss";
+
+/* Tema "malam desa": langit nila, bara, lentera, kertas, kabut */
+@theme {
+  --font-display: "Shippori Mincho", serif;
+  --font-sans: "Zen Kaku Gothic New", system-ui, sans-serif;
+
+  --color-malam: #121826;
+  --color-malam-2: #1a2233;
+  --color-malam-3: #26314a;
+  --color-bara: #e8772e;
+  --color-bara-terang: #f08c48;
+  --color-lentera: #f2c14e;
+  --color-kertas: #ede6d6;
+  --color-kabut: #8a93a6;
+}
+
+@layer base {
+  body {
+    @apply bg-malam font-sans text-kertas antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lentera);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

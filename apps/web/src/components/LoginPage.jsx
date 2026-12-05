@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { login } from '../lib/auth'
+import Logo from './Logo'
 
 const inputClass =
-  'w-full rounded-md border border-stone-700 bg-stone-900 px-3 py-2 text-stone-100 focus:border-orange-500 focus:outline-none'
+  'w-full rounded-md border border-malam-3 bg-malam px-3 py-2 text-kertas focus:border-bara focus:outline-none'
 
 export default function LoginPage({ onLogin }) {
   const [email, setEmail] = useState('')
@@ -23,19 +24,19 @@ export default function LoginPage({ onLogin }) {
   }
 
   return (
-    <main className="min-h-screen bg-stone-950 text-stone-100 flex items-center justify-center p-4">
-      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-xl border border-stone-800 bg-stone-900/60 p-6">
-        <h1 className="text-3xl font-bold tracking-wide text-orange-500 text-center">Shinobi Verse</h1>
-        <p className="text-center text-sm text-stone-400">Masuk sebagai admin</p>
+    <main className="min-h-screen flex items-center justify-center p-4">
+      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-xl border border-malam-3 bg-malam-2 p-6">
+        <Logo size="lg" as="h1" />
+        <p className="text-center text-sm text-kabut">Masuk sebagai admin</p>
 
         <label className="block space-y-1">
-          <span className="text-sm text-stone-300">Email</span>
+          <span className="text-sm text-kertas/80">Email</span>
           <input type="email" required autoComplete="username" value={email}
             onChange={(e) => setEmail(e.target.value)} className={inputClass} />
         </label>
 
         <label className="block space-y-1">
-          <span className="text-sm text-stone-300">Password</span>
+          <span className="text-sm text-kertas/80">Password</span>
           <input type="password" required autoComplete="current-password" value={password}
             onChange={(e) => setPassword(e.target.value)} className={inputClass} />
         </label>
@@ -43,7 +44,7 @@ export default function LoginPage({ onLogin }) {
         {error && <p role="alert" className="rounded-md bg-red-950 px-3 py-2 text-sm text-red-300">{error}</p>}
 
         <button type="submit" disabled={busy}
-          className="w-full rounded-md bg-orange-600 py-2 font-semibold text-white hover:bg-orange-500 disabled:opacity-60">
+          className="w-full rounded-md bg-bara py-2 font-bold text-malam hover:bg-bara-terang disabled:opacity-60">
           {busy ? 'Memproses…' : 'Masuk'}
         </button>
       </form>
