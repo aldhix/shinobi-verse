@@ -16,8 +16,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Maks. 5 percobaan login per menit per email + IP.
-        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
-            ->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
+        // Login: maks. 5/menit per email + IP, dan 20/menit per IP (cegah tebak banyak email).
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(5)->by('email:'.strtolower((string) $request->input('email')).'|'.$request->ip()),
+            Limit::perMinute(20)->by('ip:'.$request->ip()),
+        ]);
     }
 }

@@ -54,6 +54,14 @@ class AuthTest extends TestCase
         $this->postJson('/api/login', $data)->assertStatus(429);
     }
 
+    public function test_satu_ip_dibatasi_20_percobaan_walau_email_berganti(): void
+    {
+        for ($i = 0; $i < 20; $i++) {
+            $this->postJson('/api/login', ['email' => "u{$i}@shinobi.test", 'password' => 'x'])->assertStatus(422);
+        }
+        $this->postJson('/api/login', ['email' => 'baru@shinobi.test', 'password' => 'x'])->assertStatus(429);
+    }
+
     public function test_me_butuh_token(): void
     {
         $this->getJson('/api/me')->assertUnauthorized();
