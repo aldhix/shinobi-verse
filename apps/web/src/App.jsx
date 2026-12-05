@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import HomePage from './components/HomePage'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import AppShell from './components/AppShell'
 import LoginPage from './components/LoginPage'
 import { fetchMe, getToken, logout, onUnauthorized } from './lib/auth'
+import { ALL_PAGES } from './navigation'
+import ComingSoon from './pages/ComingSoon'
 
 // session: 'checking' | 'error' | null (belum login) | objek user
 export default function App() {
@@ -29,25 +32,32 @@ export default function App() {
   }
 
   if (session === 'checking') {
-    return <Centered><p role="status" className="text-stone-400">Memeriksa sesi…</p></Centered>
+    return <Centered><p role="status" className="text-kabut">Memeriksa sesi…</p></Centered>
   }
   if (session === 'error') {
     return (
       <Centered>
         <p role="alert" className="text-red-400">Tidak dapat terhubung ke server.</p>
-        <button onClick={retry} className="rounded-md bg-orange-600 px-4 py-2 font-semibold text-white hover:bg-orange-500">
+        <button onClick={retry} className="rounded-md bg-bara px-4 py-2 font-bold text-malam hover:bg-bara-terang">
           Coba lagi
         </button>
       </Centered>
     )
   }
   if (!session) return <LoginPage onLogin={setSession} />
-  return <HomePage user={session} onLogout={handleLogout} />
+  return (
+    <Routes>
+      <Route element={<AppShell user={session} onLogout={handleLogout} />}>
+        {ALL_PAGES.map((page) => <Route key={page.to} path={page.to} element={<ComingSoon page={page} />} />)}
+        <Route path="*" element={<Navigate to="/dunia" replace />} />
+      </Route>
+    </Routes>
+  )
 }
 
 function Centered({ children }) {
   return (
-    <main className="min-h-screen bg-stone-950 text-stone-100 flex flex-col items-center justify-center gap-4">
+    <main className="min-h-screen flex flex-col items-center justify-center gap-4">
       {children}
     </main>
   )
