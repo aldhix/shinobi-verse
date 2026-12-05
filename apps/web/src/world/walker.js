@@ -1,12 +1,15 @@
 import { GRID, PLAZA, isBlocked, tileCenter } from './layout'
+import { findPath, reachableTiles } from './pathfind'
 
-// Logika langkah avatar (tanpa three.js): diam sebentar, lalu berjalan 1–3 petak ke tetangga kosong.
-// F07 menambah pencarian jalan memutari penghalang di atas logika ini.
+// Logika langkah avatar (tanpa three.js): diam sebentar, pilih tujuan terjangkau ≤ MAX_DIST langkah,
+// lalu ikuti jalur yang memutari penghalang. `isOccupied(x, z)` = petak dipakai avatar lain.
 
 const SPEED = 1.1 // petak per detik
 const IDLE_MIN = 2
 const IDLE_MAX = 5
-const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+const MAX_DIST = 10
+const WAIT = 1 // detik menunggu bila langkah berikutnya terisi avatar lain
+const NOBODY = () => false
 
 const CENTER = { x: PLAZA.x + PLAZA.w / 2 - 0.5, z: PLAZA.z + PLAZA.d / 2 - 0.5 }
 const dist2 = (t) => (t.x - CENTER.x) ** 2 + (t.z - CENTER.z) ** 2
@@ -24,53 +27,73 @@ export function spawnTiles(count) {
 }
 
 const idleTime = (rand) => IDLE_MIN + rand() * (IDLE_MAX - IDLE_MIN)
+const pick = (list, rand) => list[Math.floor(rand() * list.length) % list.length]
 
 export function createWalker(tile, rand = Math.random) {
   return {
     tile: { ...tile },
     target: null,
+    dest: null, // tujuan akhir; null = tanpa tujuan
+    path: [], // petak sisa sesudah target
     progress: 0,
     mode: 'idle',
     timer: idleTime(rand),
-    steps: 0,
     heading: rand() * Math.PI * 2,
-    dir: null,
     phase: 0, // fase ayunan langkah/napas untuk animasi
   }
 }
 
-// Pilih tetangga kosong; lebih suka lurus, hindari berbalik arah.
-function nextTarget(w, rand) {
-  const open = DIRS.filter(([dx, dz]) => !isBlocked(w.tile.x + dx, w.tile.z + dz))
-  if (!open.length) return null
-  const forward = w.dir && open.find(([dx, dz]) => dx === w.dir[0] && dz === w.dir[1])
-  if (forward && rand() < 0.6) return forward
-  const noBack = open.filter(([dx, dz]) => !w.dir || dx !== -w.dir[0] || dz !== -w.dir[1])
-  const pool = noBack.length ? noBack : open
-  return pool[Math.floor(rand() * pool.length) % pool.length]
+function rest(w, rand) {
+  w.mode = 'idle'
+  w.timer = idleTime(rand)
+  w.dest = null
+  w.path = []
 }
 
-function startStep(w, rand) {
-  const dir = nextTarget(w, rand)
-  if (!dir) {
-    w.mode = 'idle'
-    w.timer = idleTime(rand)
+// Jalur ke `dest` yang menghindari penghalang dan avatar lain; tanpa petak awal.
+function plan(w, dest, isOccupied) {
+  const path = findPath(w.tile, dest, (x, z) => isBlocked(x, z) || isOccupied(x, z))
+  return path && path.length > 1 ? path.slice(1) : null
+}
+
+function chooseDest(w, rand, isOccupied) {
+  const options = reachableTiles(w.tile, MAX_DIST, (x, z) => isBlocked(x, z) || isOccupied(x, z))
+  if (!options.length) return rest(w, rand)
+  w.dest = pick(options, rand)
+  w.path = plan(w, w.dest, isOccupied) ?? []
+  startStep(w, rand, isOccupied)
+}
+
+function startStep(w, rand, isOccupied) {
+  const next = w.path[0]
+  if (!next) return rest(w, rand)
+  if (isOccupied(next.x, next.z)) {
+    w.mode = 'idle' // tampil diam selama menunggu, tujuan tetap disimpan
+    w.timer = WAIT
     return
   }
-  w.dir = dir
-  w.target = { x: w.tile.x + dir[0], z: w.tile.z + dir[1] }
+  w.path.shift()
+  w.target = next
   w.progress = 0
   w.mode = 'walk'
-  w.heading = Math.atan2(dir[0], dir[1])
+  w.heading = Math.atan2(next.x - w.tile.x, next.z - w.tile.z)
 }
 
-export function updateWalker(w, dt, rand = Math.random) {
+export function updateWalker(w, dt, rand = Math.random, isOccupied = NOBODY) {
   w.phase += dt
   if (w.mode === 'idle') {
     w.timer -= dt
-    if (w.timer <= 0) {
-      w.steps = 1 + Math.floor(rand() * 3)
-      startStep(w, rand)
+    if (w.timer > 0) return w
+    if (!w.dest) {
+      chooseDest(w, rand, isOccupied)
+      return w
+    }
+    // selesai menunggu: cari jalan lain ke tujuan yang sama, atau menyerah
+    const path = plan(w, w.dest, isOccupied)
+    if (!path) rest(w, rand)
+    else {
+      w.path = path
+      startStep(w, rand, isOccupied)
     }
     return w
   }
@@ -79,12 +102,7 @@ export function updateWalker(w, dt, rand = Math.random) {
     w.tile = w.target
     w.target = null
     w.progress = 0
-    w.steps -= 1
-    if (w.steps > 0) startStep(w, rand)
-    else {
-      w.mode = 'idle'
-      w.timer = idleTime(rand)
-    }
+    startStep(w, rand, isOccupied)
   }
   return w
 }
