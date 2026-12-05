@@ -44,7 +44,9 @@ export function createAvatarKit() {
     plate: box(0.1, 0.05, 0.02),
     scarf: new THREE.TorusGeometry(0.12, 0.035, 4, 8).rotateX(Math.PI / 2),
     tail: box(0.05, 0.02, 0.22, 0).translate(0, 0, -0.11),
+    hit: new THREE.CylinderGeometry(0.4, 0.4, 1.1, 6).translate(0, 0.55, 0),
   }
+  mats.hit = new THREE.MeshBasicMaterial({ visible: false }) // tak digambar, tetap kena raycast
 
   const part = (name, g, m, x = 0, y = 0, z = 0) => {
     const mesh = new THREE.Mesh(geo[g], m)
@@ -83,6 +85,7 @@ export function createAvatarKit() {
       pivot('legL', 0.07, 0.32, part('', 'leg', mats.wrap)),
       pivot('legR', -0.07, 0.32, part('', 'leg', mats.wrap)),
       body,
+      part('hit', 'hit', mats.hit), // area klik lebih besar dari tubuh: avatar kecil tetap mudah diklik
     )
     return avatar
   }
