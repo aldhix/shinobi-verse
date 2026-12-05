@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
+import { createAvatarLayer } from './avatars'
 import { buildScene } from './buildScene'
 import { createCameraRig } from './cameraRig'
 
@@ -18,11 +20,20 @@ export async function createWorld(container) {
 
   const { scene, dispose: disposeScene } = buildScene()
   const rig = createCameraRig(renderer.domElement, width, height)
+  const avatars = createAvatarLayer(scene)
+
+  // Label nama (HTML) di atas kanvas; tidak menangkap klik agar kontrol kamera tetap jalan.
+  const labels = new CSS2DRenderer()
+  labels.setSize(width, height)
+  Object.assign(labels.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none' })
+  const timer = new THREE.Timer()
 
   function dispose() {
     renderer.setAnimationLoop(null)
     observer.disconnect()
     rig.dispose()
+    avatars.dispose()
+    labels.domElement.remove()
     disposeScene()
     renderer.dispose()
     renderer.forceContextLoss()
@@ -34,6 +45,7 @@ export async function createWorld(container) {
     if (w === 0 || h === 0) return
     renderer.setSize(w, h)
     rig.resize(w, h)
+    labels.setSize(w, h)
   })
 
   try {
@@ -45,11 +57,15 @@ export async function createWorld(container) {
   }
 
   container.appendChild(renderer.domElement)
+  container.appendChild(labels.domElement)
   observer.observe(container)
-  renderer.setAnimationLoop(() => {
+  renderer.setAnimationLoop((time) => {
+    timer.update(time)
+    avatars.update(Math.min(timer.getDelta(), 0.1)) // tab kembali aktif: jangan melompat jauh
     rig.update()
     renderer.render(scene, rig.camera)
+    labels.render(scene, rig.camera)
   })
 
-  return { zoomBy: rig.zoomBy, rotateBy: rig.rotateBy, reset: rig.reset, dispose }
+  return { zoomBy: rig.zoomBy, rotateBy: rig.rotateBy, reset: rig.reset, setShinobis: avatars.set, dispose }
 }

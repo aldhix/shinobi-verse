@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import WorldControls from '../components/WorldControls'
 import WorldLoading from '../components/WorldLoading'
 import { alertClass, worldFrame } from '../components/ui'
+import { apiGet } from '../lib/api'
 import { createWorld } from '../world/createWorld'
 import { supportsWebGL } from '../world/webgl'
 
 const MESSAGES = {
   unsupported: 'Browser Anda belum mendukung tampilan 3D (WebGL). Coba Chrome, Edge, atau Firefox versi terbaru. Menu lain tetap bisa dipakai.',
   error: 'Peta gagal dimuat. Muat ulang halaman; bila tetap gagal, coba browser lain.',
+  shinobiError: 'Data shinobi gagal dimuat, jadi avatar belum tampil. Peta tetap bisa dipakai; muat ulang halaman untuk mencoba lagi.',
 }
 
 // Halaman Dunia: peta desa 3D memenuhi area konten (tinggi layar dikurangi bar atas di HP).
@@ -17,6 +19,7 @@ export default function WorldPage({ page }) {
   const [status, setStatus] = useState(supported ? 'loading' : 'unsupported')
   const [world, setWorld] = useState(null)
   const [hint, setHint] = useState(true)
+  const [shinobiError, setShinobiError] = useState(false)
 
   useEffect(() => {
     if (!supported) return
@@ -28,6 +31,10 @@ export default function WorldPage({ page }) {
         created = w
         setWorld(w)
         setStatus('ready')
+        return apiGet('/shinobis').then(
+          (list) => !cancelled && w.setShinobis(Array.isArray(list) ? list : []),
+          () => !cancelled && setShinobiError(true),
+        )
       })
       .catch(() => !cancelled && setStatus('error'))
     return () => {
@@ -37,6 +44,7 @@ export default function WorldPage({ page }) {
   }, [supported])
 
   const hideHint = () => setHint(false)
+  const alert = MESSAGES[status] || (status === 'ready' && shinobiError && MESSAGES.shinobiError)
 
   return (
     <section className={worldFrame}>
@@ -52,9 +60,9 @@ export default function WorldPage({ page }) {
 
       {status === 'loading' && <WorldLoading />}
 
-      {MESSAGES[status] && (
+      {alert && (
         <div className="absolute inset-x-6 top-40 max-w-prose md:left-10">
-          <p role="alert" className={alertClass}>{MESSAGES[status]}</p>
+          <p role="alert" className={alertClass}>{alert}</p>
         </div>
       )}
 

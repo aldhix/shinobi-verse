@@ -1,18 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import WorldPage from './WorldPage'
 import { NAV_ITEMS } from '../navigation'
 import { supportsWebGL } from '../world/webgl'
 import { createWorld } from '../world/createWorld'
+import { apiGet } from '../lib/api'
 
 vi.mock('../world/webgl', () => ({ supportsWebGL: vi.fn() }))
 vi.mock('../world/createWorld', () => ({ createWorld: vi.fn() }))
+vi.mock('../lib/api', () => ({ apiGet: vi.fn() }))
 
 const page = NAV_ITEMS.find((p) => p.to === '/dunia')
-const fakeWorld = () => ({ zoomBy: vi.fn(), rotateBy: vi.fn(), reset: vi.fn(), dispose: vi.fn() })
+const fakeWorld = () => ({ zoomBy: vi.fn(), rotateBy: vi.fn(), reset: vi.fn(), setShinobis: vi.fn(), dispose: vi.fn() })
+const SHINOBIS = [{ id: 1, name: 'Raiden', village: { id: 1, name: 'Daun' } }]
 
 describe('WorldPage', () => {
-  beforeEach(() => supportsWebGL.mockReturnValue(true))
+  beforeEach(() => {
+    supportsWebGL.mockReturnValue(true)
+    apiGet.mockResolvedValue(SHINOBIS)
+  })
   afterEach(() => vi.clearAllMocks())
 
   it('menampilkan "Menyiapkan desa…" sampai peta siap, lalu tombol kamera', async () => {
@@ -52,6 +58,34 @@ describe('WorldPage', () => {
     expect(await screen.findAllByText(/seret untuk memutar/i)).not.toHaveLength(0)
     fireEvent.pointerDown(screen.getByRole('region', { name: 'Peta desa' }))
     expect(screen.queryAllByText(/seret untuk memutar/i)).toHaveLength(0)
+  })
+
+  it('memuat data shinobi lalu menaruh avatarnya di peta', async () => {
+    const world = fakeWorld()
+    createWorld.mockResolvedValue(world)
+    render(<WorldPage page={page} />)
+    await waitFor(() => expect(world.setShinobis).toHaveBeenCalledWith(SHINOBIS))
+    expect(apiGet).toHaveBeenCalledWith('/shinobis')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('belum ada shinobi: peta tetap tampil tanpa pesan error', async () => {
+    const world = fakeWorld()
+    createWorld.mockResolvedValue(world)
+    apiGet.mockResolvedValue([])
+    render(<WorldPage page={page} />)
+    await waitFor(() => expect(world.setShinobis).toHaveBeenCalledWith([]))
+    expect(screen.getByRole('button', { name: 'Perbesar' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('data shinobi gagal dimuat: pesan jelas, peta tetap bisa dipakai', async () => {
+    createWorld.mockResolvedValue(fakeWorld())
+    apiGet.mockRejectedValue(new Error('HTTP 500'))
+    render(<WorldPage page={page} />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/data shinobi gagal dimuat/i)
+    expect(screen.queryByText(/HTTP 500/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Perbesar' })).toBeInTheDocument()
   })
 
   it('browser tanpa WebGL: pesan jelas, tanpa tombol kamera', () => {
