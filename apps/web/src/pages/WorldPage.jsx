@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import WorldControls from '../components/WorldControls'
 import WorldLoading from '../components/WorldLoading'
+import WorldProfile from '../components/WorldProfile'
 import { alertClass, worldFrame } from '../components/ui'
 import useShinobiSync from '../hooks/useShinobiSync'
 import { createWorld } from '../world/createWorld'
@@ -20,13 +21,15 @@ export default function WorldPage({ page }) {
   const [status, setStatus] = useState(supported ? 'loading' : 'unsupported')
   const [world, setWorld] = useState(null)
   const [hint, setHint] = useState(true)
-  const syncProblem = useShinobiSync(world)
+  const [selectedId, setSelectedId] = useState(null) // avatar yang kartu profilnya terbuka
+  const { problem: syncProblem, list, refresh } = useShinobiSync(world)
+  const selected = list.find((s) => s.id === selectedId) ?? null
 
   useEffect(() => {
     if (!supported) return
     let cancelled = false
     let created = null
-    createWorld(mapRef.current)
+    createWorld(mapRef.current, { onPick: setSelectedId }) // klik area kosong → null → kartu tertutup
       .then((w) => {
         if (cancelled) return w.dispose() // halaman sudah ditinggal saat memuat
         created = w
@@ -40,6 +43,12 @@ export default function WorldPage({ page }) {
     }
   }, [supported])
 
+  // Sorot avatar terpilih; bila datanya sudah tidak ada (dihapus di tab lain) kartu ikut tertutup.
+  useEffect(() => {
+    world?.selectShinobi(selected ? selected.id : null)
+  }, [world, selected])
+
+  const closeProfile = useCallback(() => setSelectedId(null), [])
   const hideHint = () => setHint(false)
   const alert = MESSAGES[status] || (status === 'ready' && MESSAGES[syncProblem])
 
@@ -66,6 +75,7 @@ export default function WorldPage({ page }) {
       {status === 'ready' && (
         <>
           <WorldControls world={world} />
+          {selected && <WorldProfile shinobi={selected} onClose={closeProfile} onChanged={refresh} />}
           {hint && (
             <p className="pointer-events-none absolute bottom-6 left-6 right-24 text-sm text-kabut md:bottom-8 md:left-10">
               <span className="pointer-coarse:hidden">Seret untuk memutar, klik kanan untuk menggeser, scroll untuk zoom.</span>
