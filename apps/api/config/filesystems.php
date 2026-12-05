@@ -15,6 +15,9 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    // Disk foto shinobi: lokal `public`; staging/production nanti R2 (F11).
+    'shinobi_disk' => env('SHINOBI_DISK', 'public'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

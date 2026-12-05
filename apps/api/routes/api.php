@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\MasterData\ClanController;
 use App\Http\Controllers\Api\MasterData\ElementController;
 use App\Http\Controllers\Api\MasterData\RankController;
 use App\Http\Controllers\Api\MasterData\VillageController;
+use App\Http\Controllers\Api\ShinobiController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => ['status' => 'ok', 'app' => 'Shinobi Verse']);
@@ -19,4 +20,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('clans', ClanController::class);
     Route::apiResource('ranks', RankController::class);
     Route::apiResource('elements', ElementController::class);
+
+    Route::apiResource('shinobis', ShinobiController::class);
+    Route::delete('shinobis/{shinobi}/photo', [ShinobiController::class, 'destroyPhoto']);
 });
