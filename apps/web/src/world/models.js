@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 // Geometri & material dibuat sekali per kit lalu dipakai bersama semua salinan.
 
 export const PALETTE = {
-  grass: '#3f5b4b',
+  grass: '#4d7059',
   earth: '#8b7155',
   stone: '#8e8878',
   stoneDark: '#5d5a55',
@@ -15,7 +15,7 @@ export const PALETTE = {
   roof: '#2e3850',
   accent: '#c9542b', // merah bara: hanya gerbang & menara
   lantern: '#f2c14e',
-  leaf: '#2f5745',
+  leaf: '#386650',
   trunk: '#5b3e2c',
 }
 

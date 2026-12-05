@@ -1,13 +1,17 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/AppShell'
 import LoginPage from './components/LoginPage'
+import WorldLoading from './components/WorldLoading'
+import { worldFrame } from './components/ui'
 import { fetchMe, getToken, logout, onUnauthorized } from './lib/auth'
 import { MASTERS } from './lib/masters'
 import { ALL_PAGES } from './navigation'
-import ComingSoon from './pages/ComingSoon'
 import MasterPage from './pages/MasterPage'
 import ShinobiPage from './pages/ShinobiPage'
+
+// three.js besar: hanya diunduh saat membuka Dunia
+const WorldPage = lazy(() => import('./pages/WorldPage'))
 
 // session: 'checking' | 'error' | null (belum login) | objek user
 export default function App() {
@@ -61,10 +65,16 @@ export default function App() {
 }
 
 function pageElement(page) {
+  if (page.to === '/dunia') {
+    return (
+      <Suspense fallback={<section className={worldFrame}><WorldLoading /></section>}>
+        <WorldPage page={page} />
+      </Suspense>
+    )
+  }
   if (page.to === '/shinobi') return <ShinobiPage page={page} />
-  const master = MASTERS[page.to]
   // key: ganti menu master = halaman baru (state tidak terbawa)
-  return master ? <MasterPage key={page.to} page={page} master={master} /> : <ComingSoon page={page} />
+  return <MasterPage key={page.to} page={page} master={MASTERS[page.to]} />
 }
 
 function Centered({ children }) {

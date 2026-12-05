@@ -6,7 +6,7 @@ import { GRID } from './layout'
 export const ISO_POLAR = Math.atan(Math.SQRT2)
 export const MIN_ZOOM = 0.6
 export const MAX_ZOOM = 3
-const VIEW_HALF = 15 // setengah tinggi pandangan (unit dunia) pada zoom 1
+const VIEW_HALF = 12 // setengah tinggi pandangan (unit dunia) pada zoom 1
 const START_AZIMUTH = Math.PI / 4
 const DISTANCE = 40
 const PAN_LIMIT = GRID / 2

@@ -53,9 +53,9 @@ function buildTrees(kit) {
 }
 
 function buildLights() {
-  const hemi = new THREE.HemisphereLight('#7083b8', '#2a2233', 1.1)
+  const hemi = new THREE.HemisphereLight('#93a6d8', '#3a3040', 2.2)
   // Matahari senja: rendah dari barat, hangat, membuat bayangan panjang.
-  const sun = new THREE.DirectionalLight('#ffb27a', 2.4)
+  const sun = new THREE.DirectionalLight('#ffb27a', 3.4)
   sun.userData.type = 'sun'
   sun.position.set(-16, 11, 6)
   sun.castShadow = true
