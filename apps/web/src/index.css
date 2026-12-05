@@ -1,13 +1,14 @@
-@import "@fontsource/shippori-mincho/600.css";
-@import "@fontsource/shippori-mincho/800.css";
-@import "@fontsource/zen-kaku-gothic-new/400.css";
-@import "@fontsource/zen-kaku-gothic-new/500.css";
-@import "@fontsource/zen-kaku-gothic-new/700.css";
+@import "@fontsource/shippori-mincho/latin-600.css";
+@import "@fontsource/shippori-mincho/latin-800.css";
+@import "@fontsource/zen-kaku-gothic-new/latin-400.css";
+@import "@fontsource/zen-kaku-gothic-new/latin-500.css";
+@import "@fontsource/zen-kaku-gothic-new/latin-700.css";
 @import "tailwindcss";
 
+/* Font: hanya potongan Latin (ringan); huruf 忍 di logo memakai font Mincho bawaan sistem. */
 /* Tema "malam desa": langit nila, bara, lentera, kertas, kabut */
 @theme {
-  --font-display: "Shippori Mincho", serif;
+  --font-display: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
   --font-sans: "Zen Kaku Gothic New", system-ui, sans-serif;
 
   --color-malam: #121826;

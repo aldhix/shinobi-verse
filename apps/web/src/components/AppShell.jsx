@@ -35,8 +35,8 @@ export default function AppShell({ user, onLogout }) {
         <div className="fixed inset-0 z-40 md:hidden">
           <div aria-hidden="true" onClick={close} className="absolute inset-0 bg-malam/70" />
           <div role="dialog" aria-modal="true" aria-label="Menu"
-            className="absolute inset-y-0 left-0 w-64 border-r border-malam-3 shadow-2xl">
-            <button onClick={close} aria-label="Tutup menu"
+            className="absolute inset-y-0 left-0 w-72 max-w-[85vw] border-r border-malam-3 shadow-2xl">
+            <button onClick={close} aria-label="Tutup menu" autoFocus
               className="absolute right-3 top-5 z-10 rounded-md p-1.5 text-kabut hover:bg-malam-3 hover:text-kertas">
               <X aria-hidden="true" className="size-5" />
             </button>

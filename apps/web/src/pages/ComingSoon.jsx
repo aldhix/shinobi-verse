@@ -2,7 +2,7 @@
 export default function ComingSoon({ page }) {
   const Icon = page.icon
   return (
-    <section className="mx-auto max-w-3xl px-6 py-10 md:px-10 md:py-14">
+    <section className="max-w-3xl px-6 py-10 md:px-10 md:py-14">
       <h1 className="font-display text-4xl font-extrabold tracking-wide text-kertas md:text-5xl">{page.label}</h1>
       <p className="mt-3 max-w-prose text-kabut">{page.desc}</p>
 
