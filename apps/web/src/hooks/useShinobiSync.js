@@ -9,11 +9,11 @@ const LOST_AFTER = 3 // gagal berturut-turut sebelum pengguna diberi tahu
 // (jeda saat tab tersembunyi), dan muat langsung saat tab lain mengabari perubahan.
 // Kembalikan { problem, list, refresh }:
 // - problem: 'load' (belum pernah berhasil), 'lost' (terputus), atau null
-// - list: daftar shinobi terakhir (untuk kartu profil)
+// - list: daftar shinobi terakhir (kartu profil, sinyal ringkasan); null = belum pernah termuat
 // - refresh(): muat ulang segera, mis. setelah ubah/hapus di tab ini
 export default function useShinobiSync(world) {
   const [problem, setProblem] = useState(null)
-  const [list, setList] = useState([])
+  const [list, setList] = useState(null)
   const refreshRef = useRef(null)
 
   useEffect(() => {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\MasterData\ElementController;
 use App\Http\Controllers\Api\MasterData\RankController;
 use App\Http\Controllers\Api\MasterData\VillageController;
 use App\Http\Controllers\Api\ShinobiController;
+use App\Http\Controllers\Api\StatsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => ['status' => 'ok', 'app' => 'Shinobi Verse']);
@@ -15,6 +16,7 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:lo
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/stats', StatsController::class);
 
     Route::apiResource('villages', VillageController::class);
     Route::apiResource('clans', ClanController::class);
