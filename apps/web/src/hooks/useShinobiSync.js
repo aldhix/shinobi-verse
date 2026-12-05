@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { apiGet } from '../lib/api'
 import { onChange } from '../lib/sync'
 
@@ -7,24 +7,36 @@ const LOST_AFTER = 3 // gagal berturut-turut sebelum pengguna diberi tahu
 
 // Jaga avatar di world sama dengan data shinobi: muat saat siap, polling tiap 10 detik
 // (jeda saat tab tersembunyi), dan muat langsung saat tab lain mengabari perubahan.
-// Kembalikan status masalah: 'load' (belum pernah berhasil), 'lost' (terputus), atau null.
+// Kembalikan { problem, list, refresh }:
+// - problem: 'load' (belum pernah berhasil), 'lost' (terputus), atau null
+// - list: daftar shinobi terakhir (untuk kartu profil)
+// - refresh(): muat ulang segera, mis. setelah ubah/hapus di tab ini
 export default function useShinobiSync(world) {
   const [problem, setProblem] = useState(null)
+  const [list, setList] = useState([])
+  const refreshRef = useRef(null)
 
   useEffect(() => {
     if (!world) return
     let active = true
     let busy = false
+    let again = false // ada permintaan muat ulang saat sedang memuat → ulangi sesudahnya
     let loaded = false
     let failures = 0
 
     async function refresh() {
-      if (busy || document.hidden) return
+      if (document.hidden) return
+      if (busy) {
+        again = true
+        return
+      }
       busy = true
       try {
-        const list = await apiGet('/shinobis')
+        const data = await apiGet('/shinobis')
         if (!active) return
-        world.setShinobis(Array.isArray(list) ? list : [])
+        const rows = Array.isArray(data) ? data : []
+        world.setShinobis(rows)
+        setList(rows)
         loaded = true
         failures = 0
         setProblem(null)
@@ -35,9 +47,14 @@ export default function useShinobiSync(world) {
         else if (failures >= LOST_AFTER) setProblem('lost')
       } finally {
         busy = false
+        if (again && active) {
+          again = false
+          refresh()
+        }
       }
     }
 
+    refreshRef.current = refresh
     const onVisible = () => !document.hidden && refresh()
     refresh()
     const timer = setInterval(refresh, POLL_MS)
@@ -45,11 +62,13 @@ export default function useShinobiSync(world) {
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       active = false
+      refreshRef.current = null
       clearInterval(timer)
       stopListening()
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [world])
 
-  return problem
+  const refresh = useCallback(() => refreshRef.current?.(), [])
+  return { problem, list, refresh }
 }
