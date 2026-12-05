@@ -22,7 +22,7 @@ function setup() {
     dom.dispatchEvent(new MouseEvent('pointerdown', { clientX: x, clientY: y, button }))
     dom.dispatchEvent(new MouseEvent('pointerup', { clientX: x2, clientY: y2, button }))
   }
-  return { onPick, press, stop }
+  return { onPick, press, stop, dom }
 }
 
 describe('idFromObject', () => {
@@ -52,6 +52,21 @@ describe('createPicker', () => {
   it('seret (geser ≥ batas) tidak dihitung klik', () => {
     const { onPick, press } = setup()
     press(100, 100, 100 + CLICK_SLOP, 100)
+    expect(onPick).not.toHaveBeenCalled()
+  })
+
+  it('sentuhan dua jari (cubit) tidak dihitung klik', () => {
+    const { onPick, dom } = setup()
+    const ev = (type) => new MouseEvent(type, { clientX: 100, clientY: 100, button: 0 })
+    const fire = (type, pointerId) => {
+      const e = ev(type)
+      Object.defineProperty(e, 'pointerId', { value: pointerId })
+      dom.dispatchEvent(e)
+    }
+    fire('pointerdown', 1)
+    fire('pointerdown', 2)
+    fire('pointerup', 2)
+    fire('pointerup', 1)
     expect(onPick).not.toHaveBeenCalled()
   })
 

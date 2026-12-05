@@ -15,11 +15,14 @@ export function createPicker(dom, camera, root, onPick) {
   const raycaster = new THREE.Raycaster()
   const pointer = new THREE.Vector2()
   let down = null
+  const pressed = new Set() // pointer yang sedang menekan; dua jari (cubit/geser) bukan klik
 
   const onDown = (e) => {
-    down = e.button === 0 ? { x: e.clientX, y: e.clientY } : null
+    pressed.add(e.pointerId)
+    down = e.button === 0 && pressed.size === 1 ? { x: e.clientX, y: e.clientY } : null
   }
   const onUp = (e) => {
+    pressed.delete(e.pointerId)
     if (!down) return
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y)
     down = null
@@ -31,10 +34,17 @@ export function createPicker(dom, camera, root, onPick) {
     onPick(hit ? idFromObject(hit.object) : null)
   }
 
+  const onCancel = (e) => {
+    pressed.delete(e.pointerId)
+    down = null
+  }
+
   dom.addEventListener('pointerdown', onDown)
   dom.addEventListener('pointerup', onUp)
+  dom.addEventListener('pointercancel', onCancel)
   return () => {
     dom.removeEventListener('pointerdown', onDown)
     dom.removeEventListener('pointerup', onUp)
+    dom.removeEventListener('pointercancel', onCancel)
   }
 }

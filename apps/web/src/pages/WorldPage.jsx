@@ -44,9 +44,10 @@ export default function WorldPage({ page }) {
   }, [supported])
 
   // Sorot avatar terpilih; bila datanya sudah tidak ada (dihapus di tab lain) kartu ikut tertutup.
+  const shownId = selected?.id ?? null
   useEffect(() => {
-    world?.selectShinobi(selected ? selected.id : null)
-  }, [world, selected])
+    world?.selectShinobi(shownId)
+  }, [world, shownId])
 
   const closeProfile = useCallback(() => setSelectedId(null), [])
   const hideHint = () => setHint(false)
