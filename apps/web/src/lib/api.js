@@ -1,9 +1,36 @@
 import { config } from '../config'
+import { getToken, notifyUnauthorized } from './token'
 
-export async function apiGet(path) {
-  const res = await fetch(`${config.apiUrl}/api${path}`, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+export class ApiError extends Error {
+  constructor(status, data) {
+    super(firstError(data) || `HTTP ${status}`)
+    this.status = status
+    this.data = data
+  }
 }
+
+function firstError(data) {
+  const errors = data?.errors && Object.values(data.errors)[0]
+  return errors?.[0] || data?.message
+}
+
+export async function apiRequest(path, { method = 'GET', body } = {}) {
+  const headers = { Accept: 'application/json' }
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+
+  const res = await fetch(`${config.apiUrl}/api${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  const data = res.status === 204 ? null : await res.json().catch(() => null)
+
+  if (res.status === 401 && token) notifyUnauthorized()
+  if (!res.ok) throw new ApiError(res.status, data)
+  return data
+}
+
+export const apiGet = (path) => apiRequest(path)
+export const apiPost = (path, body) => apiRequest(path, { method: 'POST', body })
