@@ -19,6 +19,8 @@ Satu-satunya daftar variabel project. Setiap variabel baru: tambah di `.env.exam
 |---|---|---|---|---|---|
 | `VITE_API_URL` | web | tidak (publik) | Cloudflare Pages → Variables | URL API staging | URL API production |
 | `CORS_ALLOWED_ORIGINS` | api | tidak | Laravel Cloud → Environment variables | URL web staging | URL web production |
+| `ADMIN_NAME`, `ADMIN_EMAIL` | api | tidak | Laravel Cloud → Environment variables (lalu jalankan `php artisan db:seed --force`) | email admin staging | email admin production |
+| `ADMIN_PASSWORD` | api | **ya** | Laravel Cloud → Environment variables | _(jangan ditulis)_ | _(jangan ditulis)_ |
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` | api | tidak | Laravel Cloud (otomatis dari database MySQL) | otomatis | otomatis |
 | `DB_PASSWORD` | api | **ya** | Laravel Cloud (otomatis) | _(jangan ditulis)_ | _(jangan ditulis)_ |
 | `APP_KEY` | api | **ya** | Laravel Cloud (otomatis) | _(jangan ditulis)_ | _(jangan ditulis)_ |
